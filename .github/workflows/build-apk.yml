@@ -7,6 +7,7 @@ on:
     paths:
       - 'android/**'
       - '.github/workflows/build-apk.yml'
+      - 'logo.png'
 
 permissions:
   contents: read
@@ -41,12 +42,22 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Copy ChatSecurely Logo
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp logo.png android/app/src/main/res/drawable-nodpi/logo.png
+
       - name: Build APK
         run: gradle -p android assembleDebug
+
+      - name: Create ChatSecurely APK Copy
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/ChatSecurely.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ChatSecurely-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/ChatSecurely.apk
