@@ -47,6 +47,21 @@ jobs:
           mkdir -p android/app/src/main/res/drawable-nodpi
           cp logo.png android/app/src/main/res/drawable-nodpi/logo.png
 
+      - name: Validate Android Manifest
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+
+          try:
+              ET.parse(path)
+              print("AndroidManifest.xml is valid XML.")
+          except ET.ParseError as error:
+              print(f"Manifest XML error: {error}")
+              raise
+          PY
+
       - name: Build APK
         run: gradle -p android assembleDebug --stacktrace
 
