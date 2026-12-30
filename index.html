@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+
+<title>ChatSecurely</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* LOADING SCREEN */
+
+#loadingScreen {
+    position: fixed;
+    inset: 0;
+    background: #080808;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    gap: 22px;
+}
+
+.loading-logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    border-radius: 22px;
+}
+
+.tagline {
+    color: #aaa;
+    font-size: 13px;
+    text-align: center;
+    letter-spacing: .3px;
+}
+
+/* ROTATING CIRCLE */
+
+.loader-circle {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #292929;
+    border-top: 4px solid #a276ff;
+    border-right: 4px solid #a276ff;
+    border-radius: 50%;
+    animation: rotateLoader .8s linear infinite;
+}
+
+@keyframes rotateLoader {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* LOADING DOTS */
+
+.loading-text {
+    color: #a276ff;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.loading-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.loading-dots span {
+    width: 5px;
+    height: 5px;
+    background: #a276ff;
+    border-radius: 50%;
+    animation: dotAnimation 1.2s infinite;
+}
+
+.loading-dots span:nth-child(2) {
+    animation-delay: .2s;
+}
+
+.loading-dots span:nth-child(3) {
+    animation-delay: .4s;
+}
+
+@keyframes dotAnimation {
+    0%, 60%, 100% {
+        opacity: .25;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(-4px);
+    }
+}
+
+/* LOGIN CONTAINER */
+
+.container {
+    width: 100%;
+    max-width: 400px;
+    background: #111;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    padding: 30px 24px;
+    display: none;
+}
+
+h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.line {
+    width: 110px;
+    height: 3px;
+    background: #3978ff;
+    margin: 0 auto 35px;
+    border-radius: 5px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 9px;
+    color: #ddd;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    background: #1b1b1b;
+    border: 1px solid #353535;
+    border-radius: 9px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+input:focus {
+    border-color: #3978ff;
+}
+
+input::placeholder {
+    color: #777;
+}
+
+.forgot {
+    display: block;
+    text-align: right;
+    color: #6190ff;
+    text-decoration: none;
+    font-size: 13px;
+    margin-top: -8px;
+    margin-bottom: 23px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #2865e8;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+.bottom {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    margin-top: 25px;
+}
+
+.bottom a {
+    color: #6190ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.message {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 17px;
+    line-height: 1.5;
+}
+
+.footer {
+    text-align: center;
+    color: #666;
+    font-size: 11px;
+    margin-top: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader-circle,
+    .loading-dots span {
+        animation-duration: 3s;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ANIMATED LOADING SCREEN -->
+
+<div id="loadingScreen">
+
+    <img
+        src="logo.png"
+        class="loading-logo"
+        alt=""
+    >
+
+    <p class="tagline">
+        Secure messaging. Private conversations.
+    </p>
+
+    <div class="loader-circle"></div>
+
+    <div class="loading-text">
+        Loading
+
+        <div class="loading-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+</div>
+
+<!-- LOGIN PAGE -->
+
+<div class="container" id="loginContainer">
+
+    <h1>ChatSecurely</h1>
+    <div class="line"></div>
+
+    <h2>Welcome Back</h2>
+
+    <form id="loginForm">
+
+        <label for="email">Email Address</label>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+        >
+
+        <label for="password">Password</label>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+        >
+
+        <a href="forgot-password.html" class="forgot">
+            Forgot Password?
+        </a>
+
+        <button type="submit" id="loginButton">
+            LOGIN
+        </button>
+
+    </form>
+
+    <p class="message" id="message"></p>
+
+    <p class="bottom">
+        Don't have an account?
+        <a href="signup.html">Create Account</a>
+    </p>
+
+    <p class="footer">
+        Secure messaging. Private conversations.
+    </p>
+
+</div>
+
+<script type="module">
+
+import { auth } from "./firebase-config.js";
+
+import {
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    reload,
+    getIdToken
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const loadingScreen =
+    document.getElementById("loadingScreen");
+
+const container =
+    document.getElementById("loginContainer");
+
+const form =
+    document.getElementById("loginForm");
+
+const emailInput =
+    document.getElementById("email");
+
+const passwordInput =
+    document.getElementById("password");
+
+const message =
+    document.getElementById("message");
+
+const button =
+    document.getElementById("loginButton");
+
+let initialSessionCheckFinished = false;
+let loginInProgress = false;
+let redirecting = false;
+
+/* SHOW LOGIN */
+
+function showLogin() {
+
+    loadingScreen.style.display = "none";
+    container.style.display = "block";
+
+    initialSessionCheckFinished = true;
+
+}
+
+/* SHOW MESSAGE */
+
+function showMessage(text, color = "#ff5555") {
+
+    message.style.color = color;
+    message.textContent = text;
+
+}
+
+/* CHECK EXISTING FIREBASE SESSION */
+
+onAuthStateChanged(auth, async function(user) {
+
+    if (loginInProgress || redirecting) return;
+
+    if (!user) {
+
+        showLogin();
+        return;
+
+    }
+
+    try {
+
+        await reload(user);
+        await getIdToken(user, true);
+
+        if (!user.emailVerified) {
+
+            await signOut(auth);
+
+            showLogin();
+
+            showMessage(
+                "Please verify your email before accessing ChatSecurely."
+            );
+
+            return;
+
+        }
+
+        redirecting = true;
+
+        // Keep the animated loading screen visible
+        // while opening the authenticated app.
+
+        window.location.replace("home.html");
+
+    } catch (error) {
+
+        console.error("Session verification:", error);
+
+        const invalidSessionErrors = [
+            "auth/user-not-found",
+            "auth/user-disabled",
+            "auth/invalid-user-token",
+            "auth/user-token-expired"
+        ];
+
+        if (invalidSessionErrors.includes(error.code)) {
+
+            await signOut(auth);
+
+            showLogin();
+
+            return;
+
+        }
+
+        showLogin();
+
+        showMessage(
+            "Unable to verify your saved session. Please log in again."
+        );
+
+    }
+
+});
+
+/* LOGIN FORM */
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    if (!initialSessionCheckFinished || loginInProgress) return;
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    loginInProgress = true;
+
+    button.disabled = true;
+    button.textContent = "LOGGING IN...";
+
+    message.textContent = "";
+
+    try {
+
+        const userCredential =
+            await signInWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
+
+        const user = userCredential.user;
+
+        await reload(user);
+
+        if (!user.emailVerified) {
+
+            await signOut(auth);
+
+            showMessage(
+                "Please verify your email before logging in. Check your inbox."
+            );
+
+            return;
+
+        }
+
+        redirecting = true;
+
+        window.location.replace("home.html");
+
+    } catch (error) {
+
+        console.error(error);
+
+        showLogin();
+
+        if (
+            error.code === "auth/invalid-credential" ||
+            error.code === "auth/user-not-found" ||
+            error.code === "auth/wrong-password"
+        ) {
+
+            showMessage(
+                "Incorrect email or password. Please check your details."
+            );
+
+        } else if (error.code === "auth/invalid-email") {
+
+            showMessage("Please enter a valid email address.");
+
+        } else if (error.code === "auth/too-many-requests") {
+
+            showMessage(
+                "Too many attempts. Please try again later."
+            );
+
+        } else if (
+            error.code === "auth/network-request-failed"
+        ) {
+
+            showMessage(
+                "Network error. Please check your internet connection."
+            );
+
+        } else {
+
+            showMessage(
+                "Login failed. Please try again."
+            );
+
+        }
+
+    } finally {
+
+        loginInProgress = false;
+
+        if (!redirecting) {
+
+            button.disabled = false;
+            button.textContent = "LOGIN";
+
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

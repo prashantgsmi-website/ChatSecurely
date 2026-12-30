@@ -1,0 +1,1268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Chats</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080808;color:#fff;
+ font-family:Arial,sans-serif;
+ padding:14px 15px 25px;
+}
+
+h2{font-size:23px;margin-bottom:8px}
+
+.add-friends{
+ display:inline-flex;align-items:center;gap:7px;
+ padding:9px 14px;margin-bottom:13px;
+ background:#241a35;border:1px solid #a276ff;
+ border-radius:9px;color:#d4baff;
+ font-size:13px;font-weight:bold;text-decoration:none;
+}
+
+.search{
+ width:100%;padding:13px;
+ background:#191919;border:1px solid #303030;
+ border-radius:12px;color:white;font-size:15px;
+ outline:none;margin-bottom:13px;
+}
+
+.tabs{
+ display:flex;align-items:center;gap:9px;
+ overflow-x:auto;padding-bottom:8px;
+ margin-bottom:9px;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+
+.filter{
+ flex-shrink:0;border:1px solid #383838;
+ background:#171717;color:#aaa;
+ padding:9px 16px;border-radius:20px;
+ font-size:13px;cursor:pointer;
+}
+.filter.active{
+ background:#34244d;color:#d4baff;
+ border-color:#a276ff;
+}
+
+.category-tab{
+ display:flex;align-items:center;flex-shrink:0;
+ gap:3px;border:1px solid #383838;
+ background:#171717;border-radius:20px;padding-right:5px;
+}
+.category-tab .filter{border:0;background:transparent}
+.category-tab.active{border-color:#a276ff;background:#34244d}
+.category-tab.active .filter{color:#d4baff}
+
+.delete-category{
+ width:23px;height:23px;border:0;border-radius:50%;
+ background:#382323;color:#ff8585;font-size:17px;
+ cursor:pointer;flex-shrink:0;
+}
+
+.plus{
+ flex-shrink:0;width:36px;height:36px;
+ border-radius:50%;border:1px solid #a276ff;
+ background:#241a35;color:#c7aaff;
+ font-size:23px;cursor:pointer;
+}
+
+.heading{
+ font-size:12px;color:#999;
+ margin:9px 0 9px;letter-spacing:.5px;
+}
+
+.friend-card{
+ display:flex;align-items:center;gap:11px;
+ padding:11px;background:#171717;
+ border:1px solid #292929;border-radius:12px;
+ margin-bottom:8px;cursor:pointer;
+ transition:background .15s;
+}
+.friend-card:active{background:#252035}
+
+.friend-card.founder-card{
+ background:linear-gradient(110deg,#211b0d,#171717 70%);
+ border:1px solid #b58a36;
+ box-shadow:0 0 10px #d5a63a18;
+}
+
+.friend-avatar{
+ width:47px;height:47px;flex-shrink:0;
+ border-radius:50%;background:#302443;
+ border:1px solid #a276ff;
+ display:flex;align-items:center;justify-content:center;
+ color:#d4baff;font-size:19px;font-weight:bold;
+ overflow:hidden;
+}
+.friend-avatar img{
+ width:100%;height:100%;object-fit:cover;
+ display:block;
+}
+
+.founder-card .friend-avatar{
+ border:2px solid #e4bd58;
+ box-shadow:0 0 10px #d6a83d55;
+}
+
+.friend-info{flex:1;min-width:0}
+.name-row{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+
+.friend-name-button{
+ display:block;max-width:100%;padding:0;
+ border:0;background:transparent;color:white;
+ text-align:left;font-size:15px;font-weight:bold;
+ overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;cursor:pointer;
+}
+.friend-name-button:active{color:#c7aaff}
+
+.founder-card .friend-name-button{
+ color:#f2ce73;
+ text-shadow:0 0 8px #d5a63a55;
+}
+
+.founder-tag{
+ flex-shrink:0;color:#e6bd58;
+ font-size:9px;font-weight:bold;
+ border:1px solid #a98235;
+ border-radius:5px;padding:2px 5px;
+}
+
+.friend-info p{
+ color:#888;font-size:12px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.founder-card .friend-info p{color:#c5a65e}
+
+.menu-button{
+ flex-shrink:0;width:34px;height:40px;
+ display:flex;align-items:center;justify-content:center;
+ margin-left:auto;background:transparent;
+ border:0;color:#b997ff;font-size:25px;cursor:pointer;
+}
+
+.empty{
+ text-align:center;color:#777;
+ padding:32px 10px;font-size:14px;line-height:1.7;
+}
+.empty .symbol{font-size:32px;margin-bottom:8px}
+
+.modal{
+ display:none;position:fixed;inset:0;
+ background:#000b;align-items:center;
+ justify-content:center;padding:20px;z-index:20;
+}
+.modal.show{display:flex}
+
+.panel{
+ width:100%;max-width:360px;max-height:85vh;
+ overflow-y:auto;background:#191919;
+ border:1px solid #383838;border-radius:16px;padding:20px;
+}
+.panel h3{margin-bottom:16px}
+
+.panel input{
+ width:100%;padding:13px;margin-bottom:12px;
+ background:#080808;border:1px solid #444;
+ border-radius:9px;color:white;font-size:15px;
+}
+
+.action{
+ width:100%;padding:13px;border:0;border-radius:9px;
+ background:#a276ff;color:white;font-weight:bold;
+ margin-top:5px;cursor:pointer;
+}
+.cancel{
+ width:100%;padding:12px;margin-top:9px;
+ border:0;border-radius:9px;background:#303030;
+ color:white;cursor:pointer;
+}
+.note{font-size:12px;color:#999;line-height:1.5;margin:12px 0}
+
+.menu-list{display:flex;flex-direction:column;gap:8px}
+.menu-item{
+ width:100%;text-align:left;padding:13px;
+ background:#252525;color:white;border:1px solid #383838;
+ border-radius:9px;font-size:14px;cursor:pointer;
+}
+.menu-item.danger-text{color:#ff7777}
+
+.category-choice{
+ display:flex;align-items:center;gap:10px;
+ padding:12px 0;color:#ddd;font-size:14px;
+}
+.category-choice input{
+ width:17px;height:17px;margin:0;accent-color:#a276ff;
+}
+
+/* TIGHTER CHAT SPACING */
+
+.heading{
+ margin:3px 0 4px !important;
+}
+
+.friend-card{
+ margin-bottom:5px;
+ padding:10px;
+}
+
+/* HIDE CATEGORY TABS WHILE SEARCHING */
+
+body.searching .tabs{
+ display:none !important;
+}
+
+body.searching .heading{
+ margin-top:3px !important;
+}
+
+/* FOUNDER GOLDEN SHINE */
+
+.friend-card.founder-card{
+ position:relative;
+ overflow:hidden;
+ isolation:isolate;
+ background:linear-gradient(
+  120deg,
+  #211a0a,
+  #171717,
+  #30230d,
+  #171717
+ );
+ background-size:200% 200%;
+ border:1px solid #c69b43;
+ animation:founderCardGlow 3s ease-in-out infinite;
+}
+
+.friend-card.founder-card::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:0;
+ pointer-events:none;
+ background:linear-gradient(
+  to top,
+  transparent 0%,
+  #e8bd5840 35%,
+  #fff0b82b 50%,
+  transparent 75%
+ );
+ transform:translateY(110%);
+ animation:founderShine 3.5s ease-in-out infinite;
+}
+
+.friend-card.founder-card > *{
+ position:relative;
+ z-index:1;
+}
+
+.friend-card.founder-card .friend-avatar{
+ border:2px solid #e7c15f;
+ animation:founderAvatarGlow 2s ease-in-out infinite;
+}
+
+.friend-card.founder-card .friend-name-button{
+ color:#f4d47e;
+ text-shadow:0 0 7px #d6a83d80;
+}
+
+@keyframes founderShine{
+ 0%{transform:translateY(110%)}
+ 65%{transform:translateY(-110%)}
+ 100%{transform:translateY(-110%)}
+}
+
+@keyframes founderCardGlow{
+ 0%,100%{box-shadow:0 0 5px #d6a83d22}
+ 50%{box-shadow:0 0 15px #d6a83d65}
+}
+
+@keyframes founderAvatarGlow{
+ 0%,100%{box-shadow:0 0 4px #d6a83d55}
+ 50%{box-shadow:0 0 14px #e9c66e}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .friend-card.founder-card,
+ .friend-card.founder-card::after,
+ .friend-card.founder-card .friend-avatar{
+  animation:none !important;
+ }
+}
+
+h2{
+ margin-bottom:5px !important;
+}
+
+#chatHeading{
+  margin:0!important;
+  padding:0!important;
+  height:20px!important;
+  line-height:20px!important;
+}
+
+#friendList{
+  margin:0!important;
+  padding:0!important;
+  transform:translateY(-35px);
+}
+</style>
+</head>
+
+<body>
+
+<h2>Chats</h2>
+
+<input class="search" id="search" placeholder="Search friends">
+
+<div class="tabs" id="tabs">
+ <button class="filter active" id="allTab">All</button>
+ <button class="filter" id="groupsTab">Groups</button>
+ <div id="categoryTabs" style="display:flex;gap:9px"></div>
+ <button class="plus" id="createCategoryButton" title="Create category">+</button>
+</div>
+
+<div class="heading" id="chatHeading">YOUR CHATS</div>
+
+<div id="emptyChats" class="empty">
+ <div class="symbol">▤</div>
+ Loading your friends...
+</div>
+
+<div id="friendList"></div>
+
+<!-- CREATE CATEGORY -->
+<div class="modal" id="categoryModal">
+ <div class="panel">
+  <h3>Create a category</h3>
+  <input id="categoryName" placeholder="Category name (e.g. Family)" maxlength="30">
+  <p class="note">Create categories to organize your friends.</p>
+  <button class="action" id="saveCategoryButton">Create Category</button>
+  <button class="cancel closeButton">Cancel</button>
+ </div>
+</div>
+
+<!-- FRIEND MENU -->
+<div class="modal" id="friendMenuModal">
+ <div class="panel">
+  <h3 id="menuFriendTitle">Friend options</h3>
+  <div class="menu-list">
+   <button class="menu-item" id="saveNameButton">Save Name</button>
+   <button class="menu-item" id="manageCategoryButton">Manage Categories</button>
+   <button class="menu-item" id="clearChatButton">Clear Chat</button>
+   <button class="menu-item danger-text" id="blockButton">Block</button>
+   <button class="menu-item danger-text" id="deleteFriendButton">Delete Friend</button>
+  </div>
+  <button class="cancel closeButton">Close</button>
+ </div>
+</div>
+
+<!-- SAVE NAME -->
+<div class="modal" id="saveNameModal">
+ <div class="panel">
+  <h3>Save custom name</h3>
+  <input id="customNameInput" placeholder="Enter custom name" maxlength="40">
+  <button class="action" id="confirmSaveName">Save Name</button>
+  <button class="cancel closeButton">Cancel</button>
+ </div>
+</div>
+
+<!-- MANAGE CATEGORIES -->
+<div class="modal" id="manageCategoryModal">
+ <div class="panel">
+  <h3>Manage Categories</h3>
+  <div id="categoryChoices"></div>
+  <button class="action" id="saveCategoryMembership">Save Changes</button>
+  <button class="cancel closeButton">Cancel</button>
+ </div>
+</div>
+
+<script type="module">
+
+import { auth, db } from "./firebase-config.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ collection,
+ query,
+ where,
+ onSnapshot,
+ doc,
+ getDoc,
+ getDocs,
+ setDoc,
+ deleteDoc,
+ serverTimestamp,
+ orderBy,
+ limit
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+
+/* FOUNDER DETAILS */
+
+const FOUNDER_UID = "hUHlMacRdVbRSaUaxP99zoEY2mnH2";
+const FOUNDER_ID = "CS-00000001";
+
+
+/* ELEMENTS */
+
+const friendList = document.getElementById("friendList");
+const emptyChats = document.getElementById("emptyChats");
+const categoryTabs = document.getElementById("categoryTabs");
+
+
+/* APP STATE */
+
+let friendDocuments = new Map();
+let friends = [];
+
+let unsubscribeUser1 = null;
+let unsubscribeUser2 = null;
+
+let renderVersion = 0;
+let currentView = "all";
+
+let categories = [];
+let selectedFriend = null;
+let currentUid = null;
+
+/* LOAD LOCAL CATEGORIES */
+
+try {
+ categories = JSON.parse(
+  localStorage.getItem("csChatCategories") || "[]"
+ );
+
+ if (!Array.isArray(categories)) categories = [];
+
+ categories = categories.map((category,index)=>({
+  id:category.id || "category_" + index,
+  name:category.name || "Category",
+  friendUids:Array.isArray(category.friendUids)
+   ? category.friendUids : []
+ }));
+
+} catch(error) {
+ categories = [];
+}
+
+
+function saveCategories(){
+ localStorage.setItem(
+  "csChatCategories",
+  JSON.stringify(categories)
+ );
+}
+
+
+/* MODALS */
+
+function openModal(id){
+ document.getElementById(id).classList.add("show");
+}
+
+function closeModals(){
+ document.querySelectorAll(".modal").forEach(modal=>{
+  modal.classList.remove("show");
+ });
+}
+
+document.querySelectorAll(".closeButton").forEach(button=>{
+ button.addEventListener("click",closeModals);
+});
+
+
+/* CATEGORY TABS */
+
+function renderCategoryTabs(){
+
+ categoryTabs.innerHTML = "";
+
+ categories.forEach(category=>{
+
+  const wrapper = document.createElement("div");
+
+  wrapper.className =
+   "category-tab" +
+   (currentView === category.id ? " active" : "");
+
+  const button = document.createElement("button");
+  button.className = "filter";
+  button.textContent = category.name;
+
+  button.addEventListener("click",()=>{
+   currentView = category.id;
+   updateTabStyles();
+
+   document.getElementById("chatHeading").textContent =
+    category.name.toUpperCase();
+
+   renderFriends();
+  });
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "delete-category";
+  deleteButton.textContent = "×";
+  deleteButton.title = "Delete " + category.name;
+
+  deleteButton.addEventListener("click",(event)=>{
+   event.stopPropagation();
+
+   const confirmed = confirm(
+    'Delete the category "' + category.name +
+    '"? Your friends will NOT be deleted.'
+   );
+
+   if(!confirmed) return;
+
+   categories = categories.filter(c=>c.id !== category.id);
+   saveCategories();
+
+   if(currentView === category.id){
+    currentView = "all";
+    document.getElementById("chatHeading").textContent =
+     "YOUR CHATS";
+   }
+
+   renderCategoryTabs();
+   renderFriends();
+  });
+
+  wrapper.append(button,deleteButton);
+  categoryTabs.appendChild(wrapper);
+ });
+
+ updateTabStyles();
+}
+
+
+function updateTabStyles(){
+
+ document.getElementById("allTab")
+  .classList.toggle("active",currentView === "all");
+
+ document.getElementById("groupsTab")
+  .classList.toggle("active",currentView === "groups");
+
+ categoryTabs.querySelectorAll(".category-tab").forEach((wrapper,index)=>{
+  wrapper.classList.toggle(
+   "active",
+   categories[index]?.id === currentView
+  );
+ });
+}
+
+
+/* CREATE CATEGORY */
+
+document.getElementById("createCategoryButton")
+ .addEventListener("click",()=>{
+  document.getElementById("categoryName").value = "";
+  openModal("categoryModal");
+ });
+
+document.getElementById("saveCategoryButton")
+ .addEventListener("click",()=>{
+
+  const name = document.getElementById("categoryName").value.trim();
+
+  if(!name){
+   alert("Please enter a category name.");
+   return;
+  }
+
+  if(categories.some(c=>c.name.toLowerCase() === name.toLowerCase())){
+   alert("This category already exists.");
+   return;
+  }
+
+  categories.push({
+   id:"category_" + Date.now(),
+   name:name,
+   friendUids:[]
+  });
+
+  saveCategories();
+  closeModals();
+  renderCategoryTabs();
+ });
+
+
+/* LOAD FRIENDS FROM FIRESTORE */
+
+onAuthStateChanged(auth,(user)=>{
+
+ if(unsubscribeUser1){
+  unsubscribeUser1();
+  unsubscribeUser1 = null;
+ }
+
+ if(unsubscribeUser2){
+  unsubscribeUser2();
+  unsubscribeUser2 = null;
+ }
+
+ friendDocuments.clear();
+ friends = [];
+ renderVersion++;
+
+ if(!user){
+  currentUid = null;
+  emptyChats.textContent = "Please sign in to see your friends.";
+  friendList.innerHTML = "";
+  return;
+ }
+
+ currentUid = user.uid;
+
+ const firstQuery = query(
+  collection(db,"friends"),
+  where("user1","==",user.uid)
+ );
+
+ const secondQuery = query(
+  collection(db,"friends"),
+  where("user2","==",user.uid)
+ );
+
+ let firstDocs = new Map();
+ let secondDocs = new Map();
+
+ function updateFriends(){
+
+  friendDocuments = new Map([
+   ...firstDocs,
+   ...secondDocs
+  ]);
+
+  renderFriends();
+ }
+
+ function handleFriendError(error){
+  console.error("Friends loading error:",error);
+  emptyChats.textContent =
+   "Unable to load friends: " + error.message;
+ }
+
+ unsubscribeUser1 = onSnapshot(
+  firstQuery,
+  snapshot=>{
+   firstDocs = new Map();
+
+   snapshot.docs.forEach(item=>{
+    firstDocs.set(item.id,{
+     id:item.id,
+     ...item.data()
+    });
+   });
+
+   updateFriends();
+  },
+  handleFriendError
+ );
+
+ unsubscribeUser2 = onSnapshot(
+  secondQuery,
+  snapshot=>{
+   secondDocs = new Map();
+
+   snapshot.docs.forEach(item=>{
+    secondDocs.set(item.id,{
+     id:item.id,
+     ...item.data()
+    });
+   });
+
+   updateFriends();
+  },
+  handleFriendError
+ );
+});
+
+
+/* GET MOST RECENT CHAT TIME */
+
+async function getLastChatTime(friendshipId){
+
+ try{
+
+  const messagesQuery = query(
+   collection(db,"chats",friendshipId,"messages"),
+   orderBy("createdAt","desc"),
+   limit(1)
+  );
+
+  const snapshot = await getDocs(messagesQuery);
+
+  if(snapshot.empty) return 0;
+
+  const message = snapshot.docs[0].data();
+  const createdAt = message.createdAt;
+
+  if(createdAt && typeof createdAt.toMillis === "function"){
+   return createdAt.toMillis();
+  }
+
+  if(createdAt && typeof createdAt.seconds === "number"){
+   return createdAt.seconds * 1000;
+  }
+
+  return 0;
+
+ }catch(error){
+
+  console.warn(
+   "Could not read latest message for:",
+   friendshipId,
+   error
+  );
+
+  return 0;
+ }
+}
+
+
+/* LOAD FRIEND PROFILES */
+
+async function renderFriends(){
+
+ const version = ++renderVersion;
+
+ friendList.innerHTML = "";
+
+ if(currentView === "groups"){
+  emptyChats.innerHTML =
+   '<div class="symbol">👥</div>Groups integration is coming next.';
+  return;
+ }
+
+ const friendships = Array.from(friendDocuments.values());
+
+ if(friendships.length === 0){
+  friends = [];
+  emptyChats.innerHTML =
+   '<div class="symbol">▤</div>No chats yet<br>Accepted friends will appear here.';
+  return;
+ }
+
+ emptyChats.textContent = "Loading friends...";
+
+ try{
+
+  const loadedFriends = await Promise.all(
+   friendships.map(async friendship=>{
+
+    const user = auth.currentUser;
+    if(!user) return null;
+
+    const otherUid =
+     friendship.user1 === user.uid
+      ? friendship.user2
+      : friendship.user1;
+
+    if(!otherUid) return null;
+
+    const userSnapshot = await getDoc(
+     doc(db,"users",otherUid)
+    );
+
+    if(!userSnapshot.exists()) return null;
+
+    const profile = userSnapshot.data();
+
+    const savedNameSnapshot = await getDoc(
+     doc(db,"users",user.uid,"savedNames",otherUid)
+    );
+
+    const savedName = savedNameSnapshot.exists()
+     ? savedNameSnapshot.data().name
+     : "";
+
+    const lastChatTime = await getLastChatTime(friendship.id);
+
+    return {
+     uid:otherUid,
+     friendshipId:friendship.id,
+     ...profile,
+     savedName:savedName || "",
+     lastChatTime:lastChatTime
+    };
+   })
+  );
+
+  if(version !== renderVersion) return;
+
+  const uniqueFriends = new Map();
+
+  loadedFriends.filter(Boolean).forEach(friend=>{
+   uniqueFriends.set(friend.uid,friend);
+  });
+
+  friends = Array.from(uniqueFriends.values());
+
+  /* MOST RECENTLY CHATTED FRIEND FIRST */
+
+  friends.sort((a,b)=>{
+   return (b.lastChatTime || 0) - (a.lastChatTime || 0);
+  });
+
+  displayFriends();
+
+ }catch(error){
+
+  console.error("Friend profile error:",error);
+
+  if(version === renderVersion){
+   emptyChats.textContent =
+    "Unable to load friend profiles: " + error.message;
+  }
+ }
+}
+
+
+/* OPEN PRIVATE CHAT */
+
+function openPrivateChat(friend){
+
+ if(!friend || !friend.uid || !friend.friendshipId){
+  alert("Friendship information is missing. Please reload your chats.");
+  return;
+ }
+
+ const params = new URLSearchParams({
+  uid:friend.uid,
+  chatId:friend.friendshipId
+ });
+
+ window.location.href =
+  "private-chat.html?" + params.toString();
+}
+
+
+/* DISPLAY FRIENDS */
+
+function displayFriends(){
+
+ friendList.innerHTML = "";
+
+ let visibleFriends = friends;
+
+ if(currentView !== "all" && currentView !== "groups"){
+
+  const category = categories.find(c=>c.id === currentView);
+
+  visibleFriends = category
+   ? friends.filter(friend=>category.friendUids.includes(friend.uid))
+   : [];
+ }
+
+ const searchValue =
+  document.getElementById("search").value.toLowerCase().trim();
+
+ visibleFriends = visibleFriends.filter(friend=>{
+
+  const displayName = friend.savedName || friend.username || "";
+
+  const username = friend.username || "";
+  const bio = friend.bio || "";
+  const uniqueId = friend.uniqueId || friend.csId || "";
+
+  return (
+   displayName.toLowerCase().includes(searchValue) ||
+   username.toLowerCase().includes(searchValue) ||
+   bio.toLowerCase().includes(searchValue) ||
+   uniqueId.toLowerCase().includes(searchValue)
+  );
+ });
+
+ if(visibleFriends.length === 0){
+  emptyChats.textContent =
+   currentView === "all"
+    ? "No matching friends found."
+    : "No friends in this category yet.";
+  return;
+ }
+
+ emptyChats.textContent = "";
+
+ visibleFriends.forEach(friend=>{
+
+  const isFounder =
+   friend.uid === FOUNDER_UID ||
+   friend.uniqueId === FOUNDER_ID ||
+   friend.csId === FOUNDER_ID;
+
+  const card = document.createElement("div");
+  card.className = "friend-card";
+
+  if(isFounder){
+   card.classList.add("founder-card");
+  }
+
+  /* AVATAR - CUSTOM PHOTO > SELECTED AVATAR > INITIAL */
+
+  const avatar = document.createElement("div");
+  avatar.className = "friend-avatar";
+
+  function showInitial(){
+
+   avatar.innerHTML = "";
+
+   avatar.textContent =
+    (friend.username || "?").charAt(0).toUpperCase();
+  }
+
+  function showSelectedAvatar(){
+
+   const avatarMatch =
+    /^cs_avatar_(0[1-9]|[12][0-9]|3[0-6])$/.exec(
+     String(friend.avatarId || "")
+    );
+
+   if(!avatarMatch){
+    showInitial();
+    return;
+   }
+
+   const img = document.createElement("img");
+
+   img.src = "./avatar-" + avatarMatch[1] + ".jpg";
+   img.alt = friend.avatarName || "Selected avatar";
+
+   img.onerror = ()=>{
+    showInitial();
+   };
+
+   avatar.innerHTML = "";
+   avatar.appendChild(img);
+  }
+
+  if(friend.photoURL){
+   const img = document.createElement("img");
+   img.src = friend.photoURL;
+   img.alt = "Profile picture";
+
+   img.onerror = ()=>{
+    showSelectedAvatar();
+   };
+
+   avatar.appendChild(img);
+  }else{
+   showSelectedAvatar();
+  }
+
+  /* FRIEND INFORMATION */
+
+  const info = document.createElement("div");
+  info.className = "friend-info";
+
+  const nameRow = document.createElement("div");
+  nameRow.className = "name-row";
+
+  const name = document.createElement("button");
+  name.className = "friend-name-button";
+  name.textContent =
+   friend.savedName || friend.username || "Unknown user";
+  name.title = "Open private chat";
+
+  name.addEventListener("click",(event)=>{
+   event.stopPropagation();
+   openPrivateChat(friend);
+  });
+
+  nameRow.appendChild(name);
+
+  if(isFounder){
+   const founderTag = document.createElement("span");
+   founderTag.className = "founder-tag";
+   founderTag.textContent = "FOUNDER";
+   nameRow.appendChild(founderTag);
+  }
+
+  const bio = document.createElement("p");
+  bio.textContent = friend.bio || "No bio available";
+
+  info.append(nameRow,bio);
+
+  /* THREE DOT MENU */
+
+  const menuButton = document.createElement("button");
+  menuButton.className = "menu-button";
+  menuButton.textContent = "⋮";
+  menuButton.title = "Friend options";
+
+  menuButton.addEventListener("click",(event)=>{
+   event.stopPropagation();
+
+   selectedFriend = friend;
+
+   document.getElementById("menuFriendTitle").textContent =
+    friend.savedName || friend.username || "Friend";
+
+   openModal("friendMenuModal");
+  });
+
+  /* ENTIRE CARD OPENS CHAT */
+
+  card.addEventListener("click",()=>{
+   openPrivateChat(friend);
+  });
+
+  card.append(avatar,info,menuButton);
+  friendList.appendChild(card);
+ });
+}
+
+
+/* SEARCH */
+
+document.getElementById("search")
+ .addEventListener("input",()=>{
+  if(currentView !== "groups"){
+   displayFriends();
+  }
+ });
+
+
+/* SAVE CUSTOM NAME */
+
+document.getElementById("saveNameButton")
+ .addEventListener("click",()=>{
+  if(!selectedFriend) return;
+
+  document.getElementById("customNameInput").value =
+   selectedFriend.savedName || "";
+
+  closeModals();
+  openModal("saveNameModal");
+ });
+
+document.getElementById("confirmSaveName")
+ .addEventListener("click",async()=>{
+  if(!selectedFriend || !currentUid) return;
+
+  const name =
+   document.getElementById("customNameInput").value.trim();
+
+  if(!name){
+   alert("Please enter a custom name.");
+   return;
+  }
+
+  try{
+   await setDoc(
+    doc(db,"users",currentUid,"savedNames",selectedFriend.uid),
+    {
+     name:name,
+     friendUid:selectedFriend.uid,
+     updatedAt:serverTimestamp()
+    }
+   );
+
+   alert("Custom name saved successfully.");
+   closeModals();
+   await renderFriends();
+
+  }catch(error){
+   console.error(error);
+   alert("Could not save name: " + error.message);
+  }
+ });
+
+
+/* MANAGE CATEGORIES */
+
+document.getElementById("manageCategoryButton")
+ .addEventListener("click",()=>{
+  if(!selectedFriend) return;
+
+  closeModals();
+
+  const area = document.getElementById("categoryChoices");
+  area.innerHTML = "";
+
+  if(categories.length === 0){
+   area.textContent = "Create a category first.";
+  }else{
+   categories.forEach(category=>{
+    const label = document.createElement("label");
+    label.className = "category-choice";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = category.id;
+
+    checkbox.checked =
+     category.friendUids.includes(selectedFriend.uid);
+
+    const text = document.createElement("span");
+    text.textContent = category.name;
+
+    label.append(checkbox,text);
+    area.appendChild(label);
+   });
+  }
+
+  openModal("manageCategoryModal");
+ });
+
+document.getElementById("saveCategoryMembership")
+ .addEventListener("click",()=>{
+  if(!selectedFriend) return;
+
+  const checked = Array.from(
+   document.querySelectorAll("#categoryChoices input:checked")
+  ).map(input=>input.value);
+
+  categories.forEach(category=>{
+   category.friendUids =
+    category.friendUids.filter(uid=>uid !== selectedFriend.uid);
+
+   if(checked.includes(category.id)){
+    category.friendUids.push(selectedFriend.uid);
+   }
+  });
+
+  saveCategories();
+  closeModals();
+  renderCategoryTabs();
+  displayFriends();
+ });
+
+
+/* BLOCK FRIEND */
+
+document.getElementById("blockButton")
+ .addEventListener("click",async()=>{
+  if(!selectedFriend || !currentUid) return;
+
+  const confirmed = confirm(
+   "Block this user? They will also be removed from your friends."
+  );
+
+  if(!confirmed) return;
+
+  try{
+   await setDoc(
+    doc(db,"users",currentUid,"blockedUsers",selectedFriend.uid),
+    {
+     blockedUid:selectedFriend.uid,
+     createdAt:serverTimestamp()
+    }
+   );
+
+   await deleteDoc(
+    doc(db,"friends",selectedFriend.friendshipId)
+   );
+
+   closeModals();
+   alert("User blocked successfully.");
+
+  }catch(error){
+   console.error(error);
+   alert("Could not block user: " + error.message);
+  }
+ });
+
+
+/* DELETE FRIEND */
+
+document.getElementById("deleteFriendButton")
+ .addEventListener("click",async()=>{
+  if(!selectedFriend) return;
+
+  const confirmed = confirm(
+   "Remove this person from your friends? This will not block them."
+  );
+
+  if(!confirmed) return;
+
+  try{
+   await deleteDoc(
+    doc(db,"friends",selectedFriend.friendshipId)
+   );
+
+   categories.forEach(category=>{
+    category.friendUids =
+     category.friendUids.filter(uid=>uid !== selectedFriend.uid);
+   });
+
+   saveCategories();
+   closeModals();
+
+   alert("Friend removed successfully.");
+
+  }catch(error){
+   console.error(error);
+   alert("Could not delete friend: " + error.message);
+  }
+ });
+
+
+/* CLEAR CHAT - NOT CONNECTED YET */
+
+document.getElementById("clearChatButton")
+ .addEventListener("click",()=>{
+  alert(
+   "Clear Chat is not connected yet. We will implement it separately."
+  );
+ });
+
+
+/* TABS */
+
+document.getElementById("allTab")
+ .addEventListener("click",()=>{
+  currentView = "all";
+
+  updateTabStyles();
+
+  document.getElementById("chatHeading").textContent =
+   "YOUR CHATS";
+
+  renderFriends();
+ });
+
+document.getElementById("groupsTab")
+ .addEventListener("click",()=>{
+  currentView = "groups";
+
+  updateTabStyles();
+
+  document.getElementById("chatHeading").textContent =
+   "YOUR GROUPS";
+
+  renderFriends();
+ });
+
+
+/* INITIAL DISPLAY */
+
+renderCategoryTabs();
+
+
+/* HIDE CATEGORY TABS WHEN SEARCH KEYBOARD OPENS */
+
+const searchInput = document.getElementById("search");
+
+searchInput.addEventListener("focus",()=>{
+ document.body.classList.add("searching");
+});
+
+searchInput.addEventListener("blur",()=>{
+ document.body.classList.remove("searching");
+});
+
+</script>
+</body>
+</html>

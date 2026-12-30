@@ -1,0 +1,1610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#080808;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.topbar{
+  min-height:65px;
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #292929;
+  background:#101010;
+}
+
+.brand{
+  font-size:19px;
+  font-weight:800;
+  color:#e8c36a;
+}
+
+.admin-label{
+  font-size:12px;
+  color:#c9a64e;
+  border:1px solid #80652d;
+  padding:6px 10px;
+  border-radius:20px;
+}
+
+main{
+  width:min(1100px,100%);
+  margin:auto;
+  padding:22px 15px 50px;
+}
+
+.login-card{
+  width:min(420px,100%);
+  margin:65px auto;
+  background:#121212;
+  border:1px solid #35302a;
+  border-radius:17px;
+  padding:25px 20px;
+  box-shadow:0 12px 40px #0008;
+}
+
+.login-card h1{
+  font-size:23px;
+  margin-bottom:9px;
+  color:#e8c36a;
+}
+
+.subtitle{
+  color:#999;
+  font-size:13px;
+  line-height:1.5;
+  margin-bottom:22px;
+}
+
+.field{margin:15px 0}
+
+.field label{
+  display:block;
+  font-size:13px;
+  color:#ccc;
+  margin-bottom:8px;
+}
+
+.field input,
+.field textarea,
+.field select{
+  width:100%;
+  padding:13px;
+  border-radius:9px;
+  border:1px solid #393939;
+  outline:none;
+  background:#090909;
+  color:#fff;
+}
+
+.field textarea{
+  min-height:115px;
+  resize:vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus{
+  border-color:#c6a14b;
+}
+
+.primary-btn{
+  width:100%;
+  border:0;
+  border-radius:9px;
+  padding:13px;
+  background:linear-gradient(110deg,#b58a32,#f1d17b);
+  color:#17120a;
+  font-weight:800;
+}
+
+.primary-btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.message{
+  margin-top:13px;
+  font-size:13px;
+  line-height:1.5;
+  color:#e8c36a;
+  overflow-wrap:anywhere;
+}
+
+.error{color:#ff7777}
+.success{color:#8cdb9a}
+
+.loading{
+  text-align:center;
+  padding:45px 15px;
+  color:#c9a64e;
+}
+
+.dashboard-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+
+.dashboard-head h1{
+  color:#e8c36a;
+  font-size:24px;
+}
+
+.logout-btn{
+  border:1px solid #694343;
+  background:#211313;
+  color:#ff9999;
+  padding:9px 13px;
+  border-radius:8px;
+}
+
+.nav{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:3px 0 13px;
+  margin-bottom:15px;
+}
+
+.nav button{
+  white-space:nowrap;
+  padding:10px 14px;
+  color:#bbb;
+  background:#151515;
+  border:1px solid #303030;
+  border-radius:8px;
+}
+
+.nav button.active{
+  background:#302516;
+  border-color:#b18a3c;
+  color:#f0cf7c;
+}
+
+.panel{
+  background:#111;
+  border:1px solid #292929;
+  border-radius:13px;
+  padding:18px;
+  margin-bottom:15px;
+}
+
+.panel h2{
+  color:#e8c36a;
+  font-size:18px;
+  margin-bottom:13px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+}
+
+.stat{
+  background:#191919;
+  border:1px solid #303030;
+  padding:17px;
+  border-radius:11px;
+}
+
+.stat small{color:#999}
+
+.stat strong{
+  display:block;
+  margin-top:10px;
+  font-size:25px;
+  color:#e8c36a;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:500px;
+}
+
+th,td{
+  text-align:left;
+  padding:12px 9px;
+  border-bottom:1px solid #292929;
+  font-size:13px;
+}
+
+th{color:#d9b65e}
+td{color:#ccc}
+
+.secondary-btn{
+  background:#202020;
+  color:#ddd;
+  border:1px solid #444;
+  padding:9px 12px;
+  border-radius:8px;
+}
+
+.danger-btn{
+  background:#351717;
+  color:#ff9999;
+  border:1px solid #713535;
+  padding:8px 11px;
+  border-radius:7px;
+}
+
+.notice{
+  color:#aaa;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.item-card{
+  background:#191919;
+  border:1px solid #303030;
+  border-radius:10px;
+  padding:14px;
+  margin-top:12px;
+}
+
+.item-card strong{
+  color:#e8c36a;
+  overflow-wrap:anywhere;
+}
+
+.item-card p{
+  color:#aaa;
+  font-size:13px;
+  line-height:1.6;
+  margin-top:7px;
+  overflow-wrap:anywhere;
+}
+
+.item-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.code-value{
+  display:block;
+  background:#080808;
+  border:1px dashed #80652d;
+  padding:12px;
+  margin-top:10px;
+  border-radius:8px;
+  color:#f1d17b;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+  user-select:text;
+}
+
+.empty-state{
+  padding:18px 5px;
+  color:#888;
+  font-size:13px;
+}
+
+@media(max-width:500px){
+  main{padding:17px 12px 40px}
+  .panel{padding:14px}
+  .dashboard-head h1{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">ChatSecurely</div>
+  <div class="admin-label">OWNER ADMIN</div>
+</header>
+
+<main>
+
+<section id="checking" class="loading">
+  Checking Founder account...
+</section>
+
+<section id="loginSection" class="login-card hidden">
+  <h1>Admin Login</h1>
+
+  <p class="subtitle">
+    Verify your Founder account to open the ChatSecurely Admin Dashboard.
+  </p>
+
+  <form id="adminLoginForm">
+
+    <div class="field">
+      <label for="adminPassword">Firebase Account Password</label>
+      <input
+        id="adminPassword"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Enter your password"
+        required
+      >
+    </div>
+
+    <button class="primary-btn" id="loginButton" type="submit">
+      Verify & Open Dashboard
+    </button>
+
+  </form>
+
+  <div id="loginMessage" class="message"></div>
+</section>
+
+<section id="deniedSection" class="login-card hidden">
+  <h1>Access Denied</h1>
+
+  <p class="subtitle">
+    This Admin Dashboard is restricted to the registered Founder account.
+  </p>
+
+  <button class="primary-btn" id="deniedLogout" type="button">
+    Sign Out
+  </button>
+</section>
+
+<section id="dashboard" class="hidden">
+
+  <div class="dashboard-head">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p class="notice">ChatSecurely Owner Control Panel</p>
+    </div>
+
+    <button class="logout-btn" id="logoutButton" type="button">
+      Logout
+    </button>
+  </div>
+
+  <nav class="nav" id="adminNav">
+    <button class="active" data-page="overview">Overview</button>
+    <button data-page="users">Users</button>
+    <button data-page="announcements">Notifications</button>
+    <button data-page="premium">Premium Codes</button>
+    <button data-page="settings">Settings</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+
+  <section class="admin-page" id="page-overview">
+
+    <div class="stats">
+
+      <div class="stat">
+        <small>Total Users Loaded</small>
+        <strong id="totalUsers">—</strong>
+      </div>
+
+      <div class="stat">
+        <small>Account Status</small>
+        <strong style="font-size:17px">Verified</strong>
+      </div>
+
+      <div class="stat">
+        <small>Admin Role</small>
+        <strong style="font-size:17px">Founder</strong>
+      </div>
+
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>Welcome, Founder</h2>
+
+      <p class="notice">
+        You are signed in with the registered Founder account.
+        Manage users, send announcements and manage Premium code records.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- USERS -->
+
+  <section class="admin-page hidden" id="page-users">
+
+    <div class="panel">
+      <h2>User Management</h2>
+
+      <p class="notice" id="usersStatus">
+        Users have not been loaded yet.
+      </p>
+
+      <div class="item-actions">
+        <button class="secondary-btn" id="refreshUsers" type="button">
+          Refresh Users
+        </button>
+      </div>
+
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Unique ID</th>
+              <th>UID</th>
+            </tr>
+          </thead>
+
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ANNOUNCEMENTS -->
+
+  <section class="admin-page hidden" id="page-announcements">
+
+    <div class="panel">
+
+      <h2>Send Notification to All Users</h2>
+
+      <p class="notice">
+        Create a global announcement. It will be saved in Firestore
+        for ChatSecurely users to receive through the app's notification
+        listener.
+      </p>
+
+      <form id="announcementForm">
+
+        <div class="field">
+          <label for="announcementTitle">Notification Title</label>
+          <input
+            id="announcementTitle"
+            type="text"
+            maxlength="80"
+            placeholder="Example: ChatSecurely Update"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="announcementMessage">Message</label>
+          <textarea
+            id="announcementMessage"
+            maxlength="1000"
+            placeholder="Write your announcement..."
+            required
+          ></textarea>
+        </div>
+
+        <button class="primary-btn" id="sendAnnouncementButton" type="submit">
+          Send to All Users
+        </button>
+
+      </form>
+
+      <div id="announcementMessageStatus" class="message"></div>
+
+    </div>
+
+    <div class="panel">
+      <h2>Previous Announcements</h2>
+
+      <p class="notice" id="announcementsStatus">
+        Load previous announcements.
+      </p>
+
+      <div class="item-actions">
+        <button class="secondary-btn" id="refreshAnnouncements" type="button">
+          Refresh Announcements
+        </button>
+      </div>
+
+      <div id="announcementsList"></div>
+    </div>
+
+  </section>
+
+  <!-- PREMIUM CODES -->
+
+  <section class="admin-page hidden" id="page-premium">
+
+    <div class="panel">
+      <h2>Generate Premium Codes</h2>
+
+      <p class="notice">
+        Generate multiple unique Premium codes in your CS-XXXXXXXX format.
+      </p>
+
+      <form id="premiumForm">
+
+        <div class="field">
+          <label for="premiumCount">Number of Codes</label>
+          <input
+            id="premiumCount"
+            type="number"
+            min="1"
+            max="500"
+            value="10"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="premiumDuration">Premium Duration</label>
+          <select id="premiumDuration" required>
+            <option value="7">7 Days</option>
+            <option value="15">15 Days</option>
+            <option value="30">30 Days</option>
+            <option value="90">90 Days</option>
+          </select>
+        </div>
+
+        <button class="primary-btn" id="createPremiumButton" type="submit">
+          Generate Premium Codes
+        </button>
+
+      </form>
+
+      <div id="premiumMessage" class="message"></div>
+      <div id="newPremiumCode"></div>
+
+    </div>
+
+    <div class="panel">
+      <h2>Premium Code Manager</h2>
+
+      <p class="notice" id="premiumStatus">
+        Your generated codes will appear here.
+      </p>
+
+      <button
+        class="secondary-btn"
+        id="refreshPremium"
+        type="button"
+      >
+        Refresh Codes
+      </button>
+
+      <div id="premiumList"></div>
+    </div>
+
+  </section>
+
+  <!-- SETTINGS -->
+
+  <section class="admin-page hidden" id="page-settings">
+
+    <div class="panel">
+      <h2>Admin Settings</h2>
+
+      <p class="notice">
+        Founder account verification is based on your registered
+        Firebase Authentication UID.
+      </p>
+
+      <div class="item-card">
+        <strong>Founder Account</strong>
+        <p>Verified Founder access.</p>
+      </div>
+
+      <div class="item-card">
+        <strong>Firebase Plan</strong>
+        <p>Spark plan.</p>
+      </div>
+
+      <div class="item-card">
+        <strong>Reports</strong>
+        <p>Not included in this version.</p>
+      </div>
+
+      <div class="item-card">
+        <strong>Avatar Management</strong>
+        <p>Not included in this version.</p>
+      </div>
+
+      <div class="item-card">
+        <strong>Account Deletion</strong>
+        <p>
+          Deleting another user's Firebase Authentication account
+          requires a trusted backend.
+        </p>
+      </div>
+
+    </div>
+
+  </section>
+
+</section>
+</main>
+
+<script type="module">
+
+import { auth, db } from "./firebase-config.js";
+
+import {
+  onAuthStateChanged,
+  signOut,
+  reauthenticateWithCredential,
+  EmailAuthProvider
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  doc,
+  limit,
+  query,
+  serverTimestamp,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+
+/* =====================================
+   FOUNDER CONFIGURATION
+===================================== */
+
+const FOUNDER_UID = "hUHlMacRdVbRSaUaxP99zoEY2mn2";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let dashboardUnlocked = false;
+
+
+/* =====================================
+   GENERAL FUNCTIONS
+===================================== */
+
+function show(id){
+
+  ["checking","loginSection","deniedSection","dashboard"]
+    .forEach(section => {
+      $(section).classList.add("hidden");
+    });
+
+  $(id).classList.remove("hidden");
+}
+
+
+function setMessage(id,message,type="normal"){
+
+  const element = $(id);
+
+  element.textContent = message;
+  element.className = "message";
+
+  if(type === "error"){
+    element.classList.add("error");
+  }
+
+  if(type === "success"){
+    element.classList.add("success");
+  }
+
+}
+
+
+function requireFounder(){
+
+  if(
+    !dashboardUnlocked ||
+    !currentUser ||
+    currentUser.uid !== FOUNDER_UID ||
+    auth.currentUser?.uid !== FOUNDER_UID
+  ){
+
+    show("deniedSection");
+
+    throw new Error("Founder verification required.");
+  }
+
+}
+
+
+function makeElement(tag,text,className=""){
+
+  const element = document.createElement(tag);
+
+  element.textContent = text;
+
+  if(className){
+    element.className = className;
+  }
+
+  return element;
+
+}
+
+
+/* =====================================
+   AUTHENTICATION
+===================================== */
+
+onAuthStateChanged(auth, user => {
+
+  currentUser = user;
+  dashboardUnlocked = false;
+
+  if(!user){
+    show("deniedSection");
+    return;
+  }
+
+  if(user.uid !== FOUNDER_UID){
+    show("deniedSection");
+    return;
+  }
+
+  $("adminPassword").value = "";
+
+  setMessage("loginMessage","");
+
+  show("loginSection");
+
+});
+
+
+/* =====================================
+   FOUNDER LOGIN
+===================================== */
+
+$("adminLoginForm").addEventListener("submit",async event => {
+
+  event.preventDefault();
+
+  if(!currentUser || currentUser.uid !== FOUNDER_UID){
+    show("deniedSection");
+    return;
+  }
+
+  const password = $("adminPassword").value;
+  const button = $("loginButton");
+
+  if(!password){
+
+    setMessage(
+      "loginMessage",
+      "Please enter your Firebase account password.",
+      "error"
+    );
+
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Verifying...";
+
+  try{
+
+    const credential = EmailAuthProvider.credential(
+      currentUser.email,
+      password
+    );
+
+    await reauthenticateWithCredential(
+      currentUser,
+      credential
+    );
+
+    if(auth.currentUser?.uid !== FOUNDER_UID){
+      throw new Error("Founder verification failed.");
+    }
+
+    dashboardUnlocked = true;
+
+    $("adminPassword").value = "";
+
+    show("dashboard");
+
+    await loadOverview();
+
+  }catch(error){
+
+    console.error("Admin login error:",error);
+
+    if(
+      error.code === "auth/wrong-password" ||
+      error.code === "auth/invalid-credential"
+    ){
+
+      setMessage(
+        "loginMessage",
+        "Incorrect Firebase account password.",
+        "error"
+      );
+
+    }else if(error.code === "auth/too-many-requests"){
+
+      setMessage(
+        "loginMessage",
+        "Too many attempts. Please try again later.",
+        "error"
+      );
+
+    }else{
+
+      setMessage(
+        "loginMessage",
+        error.message || "Verification failed.",
+        "error"
+      );
+
+    }
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "Verify & Open Dashboard";
+
+  }
+
+});
+
+
+/* =====================================
+   OVERVIEW AND USERS
+===================================== */
+
+async function loadOverview(){
+
+  requireFounder();
+
+  try{
+
+    $("totalUsers").textContent = "...";
+
+    const usersQuery = query(
+      collection(db,"users"),
+      limit(100)
+    );
+
+    const snapshot = await getDocs(usersQuery);
+
+    $("totalUsers").textContent = snapshot.size;
+
+    renderUsers(snapshot);
+
+  }catch(error){
+
+    console.error("Overview error:",error);
+
+    $("totalUsers").textContent = "Error";
+
+    $("usersStatus").textContent =
+      "Could not load users. Check Firestore permissions.";
+
+  }
+
+}
+
+
+function renderUsers(snapshot){
+
+  const table = $("usersTable");
+
+  table.replaceChildren();
+
+  snapshot.forEach(userDoc => {
+
+    const data = userDoc.data();
+
+    const tr = document.createElement("tr");
+
+    const username = makeElement(
+      "td",
+      data.username || "Unknown"
+    );
+
+    const uniqueId = makeElement(
+      "td",
+      data.uniqueId || "—"
+    );
+
+    const uid = makeElement(
+      "td",
+      userDoc.id
+    );
+
+    tr.append(username,uniqueId,uid);
+
+    table.appendChild(tr);
+
+  });
+
+  $("usersStatus").textContent =
+    `Showing up to 100 users. Loaded: ${snapshot.size}`;
+
+}
+
+
+$("refreshUsers").addEventListener("click",async () => {
+
+  await loadOverview();
+
+});
+
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+$("adminNav").addEventListener("click",event => {
+
+  const button = event.target.closest("button[data-page]");
+
+  if(!button) return;
+
+  const page = button.dataset.page;
+
+  document.querySelectorAll("#adminNav button")
+    .forEach(item => {
+      item.classList.toggle("active",item === button);
+    });
+
+  document.querySelectorAll(".admin-page")
+    .forEach(section => {
+      section.classList.add("hidden");
+    });
+
+  $("page-" + page).classList.remove("hidden");
+
+  if(page === "overview" || page === "users"){
+    loadOverview();
+  }
+
+  if(page === "announcements"){
+    loadAnnouncements();
+  }
+
+  if(page === "premium"){
+    loadPremiumCodes();
+  }
+
+});
+
+
+/* =====================================
+   GLOBAL ANNOUNCEMENTS
+===================================== */
+
+$("announcementForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    requireFounder();
+
+    const title = $("announcementTitle").value.trim();
+    const message = $("announcementMessage").value.trim();
+
+    const button = $("sendAnnouncementButton");
+
+    if(!title || !message){
+
+      setMessage(
+        "announcementMessageStatus",
+        "Please enter both title and message.",
+        "error"
+      );
+
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try{
+
+      await addDoc(
+        collection(db,"announcements"),
+        {
+          title:title,
+          message:message,
+          createdBy:FOUNDER_UID,
+          createdAt:serverTimestamp(),
+          published:true
+        }
+      );
+
+      $("announcementForm").reset();
+
+      setMessage(
+        "announcementMessageStatus",
+        "Announcement saved successfully. User pages need the notification listener to display it.",
+        "success"
+      );
+
+      await loadAnnouncements();
+
+    }catch(error){
+
+      console.error("Announcement error:",error);
+
+      setMessage(
+        "announcementMessageStatus",
+        "Could not send announcement: " + error.message,
+        "error"
+      );
+
+    }finally{
+
+      button.disabled = false;
+      button.textContent = "Send to All Users";
+
+    }
+
+  }
+);
+
+
+/* =====================================
+   LOAD ANNOUNCEMENTS
+===================================== */
+
+async function loadAnnouncements(){
+
+  requireFounder();
+
+  const list = $("announcementsList");
+
+  list.replaceChildren();
+
+  $("announcementsStatus").textContent =
+    "Loading announcements...";
+
+  try{
+
+    const announcementsQuery = query(
+      collection(db,"announcements"),
+      limit(50)
+    );
+
+    const snapshot = await getDocs(announcementsQuery);
+
+    if(snapshot.empty){
+
+      $("announcementsStatus").textContent =
+        "No announcements found.";
+
+      return;
+    }
+
+    $("announcementsStatus").textContent =
+      `Loaded ${snapshot.size} announcements.`;
+
+    snapshot.forEach(itemDoc => {
+
+      const data = itemDoc.data();
+
+      const card = document.createElement("div");
+      card.className = "item-card";
+
+      const heading = makeElement(
+        "strong",
+        data.title || "Announcement"
+      );
+
+      const message = makeElement(
+        "p",
+        data.message || ""
+      );
+
+      const status = makeElement(
+        "p",
+        data.published === false
+          ? "Status: Unpublished"
+          : "Status: Published"
+      );
+
+      card.append(heading,message,status);
+
+      list.appendChild(card);
+
+    });
+
+  }catch(error){
+
+    console.error("Announcement loading error:",error);
+
+    $("announcementsStatus").textContent =
+      "Could not load announcements. Check Firestore permissions.";
+
+  }
+
+}
+
+
+$("refreshAnnouncements").addEventListener(
+  "click",
+  loadAnnouncements
+);
+
+
+/* =====================================
+   PREMIUM CODE GENERATOR
+   FORMAT: CS-12345678
+===================================== */
+
+function generatePremiumCode(){
+
+  const digits = new Uint8Array(8);
+
+  let position = 0;
+
+  while(position < 8){
+
+    const randomBytes = new Uint8Array(16);
+
+    crypto.getRandomValues(randomBytes);
+
+    for(const byte of randomBytes){
+
+      // Avoid modulo bias.
+      if(byte >= 250) continue;
+
+      digits[position] = byte % 10;
+
+      position++;
+
+      if(position === 8) break;
+
+    }
+
+  }
+
+  return "CS-" + Array.from(digits).join("");
+
+}
+
+
+/* =====================================
+   CREATE MULTIPLE PREMIUM CODES
+===================================== */
+
+$("premiumForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    requireFounder();
+
+    const count = Number($("premiumCount").value);
+
+    const duration = Number($("premiumDuration").value);
+
+    const button = $("createPremiumButton");
+
+    if(
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > 500
+    ){
+
+      setMessage(
+        "premiumMessage",
+        "Please select a quantity between 1 and 500.",
+        "error"
+      );
+
+      return;
+    }
+
+    if(![7,15,30,90].includes(duration)){
+
+      setMessage(
+        "premiumMessage",
+        "Please select a valid Premium duration.",
+        "error"
+      );
+
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating codes...";
+
+    $("newPremiumCode").replaceChildren();
+
+    setMessage(
+      "premiumMessage",
+      "Preparing your Premium codes..."
+    );
+
+    try{
+
+      /*
+        Check previously saved codes.
+        This query checks up to 5000 existing records.
+      */
+
+      const existingQuery = query(
+        collection(db,"premiumCodes"),
+        limit(5000)
+      );
+
+      const existingSnapshot = await getDocs(existingQuery);
+
+      const existingCodes = new Set();
+
+      existingSnapshot.forEach(codeDoc => {
+
+        const data = codeDoc.data();
+
+        if(data.code){
+          existingCodes.add(data.code);
+        }
+
+      });
+
+
+      /*
+        Generate a unique batch.
+      */
+
+      const generatedCodes = new Set();
+
+      let attempts = 0;
+
+      while(generatedCodes.size < count){
+
+        attempts++;
+
+        if(attempts > count * 100){
+
+          throw new Error(
+            "Could not generate enough unique codes. Please try again."
+          );
+
+        }
+
+        const code = generatePremiumCode();
+
+        if(
+          !existingCodes.has(code) &&
+          !generatedCodes.has(code)
+        ){
+
+          generatedCodes.add(code);
+
+        }
+
+      }
+
+
+      /*
+        Save all codes using one Firestore batch.
+        Maximum batch size: 500 writes.
+      */
+
+      const batch = writeBatch(db);
+
+      const codes = Array.from(generatedCodes);
+
+      codes.forEach(code => {
+
+        const codeRef = doc(
+          db,
+          "premiumCodes",
+          code
+        );
+
+        batch.set(codeRef,{
+
+          code:code,
+
+          durationDays:duration,
+
+          status:"active",
+
+          createdBy:FOUNDER_UID,
+
+          createdAt:serverTimestamp()
+
+        });
+
+      });
+
+      await batch.commit();
+
+
+      /*
+        Display generated codes.
+      */
+
+      const container = $("newPremiumCode");
+
+      const box = document.createElement("div");
+      box.className = "item-card";
+
+      const heading = makeElement(
+        "strong",
+        "Generated Premium Codes"
+      );
+
+      const details = makeElement(
+        "p",
+        `Total: ${codes.length} codes | Duration: ${duration} days`
+      );
+
+      const codeList = document.createElement("div");
+      codeList.className = "premium-generated-list";
+
+      codes.forEach(code => {
+
+        const line = makeElement(
+          "p",
+          code,
+          "code-value"
+        );
+
+        codeList.appendChild(line);
+
+      });
+
+
+      const copyButton = makeElement(
+        "button",
+        "Copy All Codes",
+        "secondary-btn"
+      );
+
+      copyButton.type = "button";
+
+      copyButton.addEventListener("click",async () => {
+
+        try{
+
+          await navigator.clipboard.writeText(
+            codes.join("\n")
+          );
+
+          copyButton.textContent = "All Codes Copied";
+
+        }catch(error){
+
+          setMessage(
+            "premiumMessage",
+            "Clipboard access unavailable. Please copy the codes manually.",
+            "error"
+          );
+
+        }
+
+      });
+
+
+      box.append(
+        heading,
+        details,
+        codeList,
+        copyButton
+      );
+
+      container.appendChild(box);
+
+
+      setMessage(
+        "premiumMessage",
+        `${codes.length} Premium codes created successfully. Secure redemption is not enabled yet.`,
+        "success"
+      );
+
+      await loadPremiumCodes();
+
+    }catch(error){
+
+      console.error("Premium code creation error:",error);
+
+      setMessage(
+        "premiumMessage",
+        "Could not create Premium codes: " + error.message,
+        "error"
+      );
+
+    }finally{
+
+      button.disabled = false;
+      button.textContent = "Generate Premium Codes";
+
+    }
+
+  }
+);
+
+
+/* =====================================
+   LOAD PREMIUM CODES
+===================================== */
+
+async function loadPremiumCodes(){
+
+  requireFounder();
+
+  const list = $("premiumList");
+
+  list.replaceChildren();
+
+  $("premiumStatus").textContent =
+    "Loading Premium codes...";
+
+  try{
+
+    const codesQuery = query(
+      collection(db,"premiumCodes"),
+      limit(100)
+    );
+
+    const snapshot = await getDocs(codesQuery);
+
+    if(snapshot.empty){
+
+      $("premiumStatus").textContent =
+        "No Premium codes found.";
+
+      return;
+    }
+
+    $("premiumStatus").textContent =
+      `Loaded ${snapshot.size} Premium code records.`;
+
+    snapshot.forEach(codeDoc => {
+
+      const data = codeDoc.data();
+
+      const card = document.createElement("div");
+      card.className = "item-card";
+
+      const codeHeading = makeElement(
+        "strong",
+        data.code || codeDoc.id || "Unknown Code"
+      );
+
+      const duration = makeElement(
+        "p",
+        `Duration: ${data.durationDays || "Unknown"} days`
+      );
+
+      const status = makeElement(
+        "p",
+        `Status: ${data.status || "Unknown"}`
+      );
+
+      card.append(
+        codeHeading,
+        duration,
+        status
+      );
+
+      if(data.status !== "revoked"){
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const revokeButton = makeElement(
+          "button",
+          "Revoke Code",
+          "danger-btn"
+        );
+
+        revokeButton.type = "button";
+
+        revokeButton.addEventListener("click",async () => {
+
+          requireFounder();
+
+          const confirmed = confirm(
+            "Are you sure you want to revoke this Premium code?"
+          );
+
+          if(!confirmed) return;
+
+          revokeButton.disabled = true;
+          revokeButton.textContent = "Revoking...";
+
+          try{
+
+            await updateDoc(
+              doc(db,"premiumCodes",codeDoc.id),
+              {
+                status:"revoked",
+                revokedAt:serverTimestamp(),
+                revokedBy:FOUNDER_UID
+              }
+            );
+
+            await loadPremiumCodes();
+
+          }catch(error){
+
+            console.error("Premium revoke error:",error);
+
+            alert(
+              "Could not revoke code: " + error.message
+            );
+
+            revokeButton.disabled = false;
+            revokeButton.textContent = "Revoke Code";
+
+          }
+
+        });
+
+        actions.appendChild(revokeButton);
+        card.appendChild(actions);
+
+      }
+
+      list.appendChild(card);
+
+    });
+
+  }catch(error){
+
+    console.error("Premium loading error:",error);
+
+    $("premiumStatus").textContent =
+      "Could not load Premium codes. Check Firestore permissions.";
+
+  }
+
+}
+
+
+$("refreshPremium").addEventListener(
+  "click",
+  loadPremiumCodes
+);
+
+
+/* =====================================
+   LOGOUT
+===================================== */
+
+async function logout(){
+
+  try{
+
+    await signOut(auth);
+
+    window.location.href = "./index.html";
+
+  }catch(error){
+
+    alert("Logout failed: " + error.message);
+
+  }
+
+}
+
+
+$("logoutButton").addEventListener("click",logout);
+
+$("deniedLogout").addEventListener("click",logout);
+
+
+</script>
+</body>
+</html>

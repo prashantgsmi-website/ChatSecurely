@@ -1,0 +1,1250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Private Chat</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+ width:100%;height:100%;
+ background:#080808!important;
+ color:white!important;
+ font-family:Arial,sans-serif
+}
+body{
+ height:100dvh;display:flex;
+ flex-direction:column;overflow:hidden
+}
+
+.header{
+ display:flex;align-items:center;gap:10px;
+ padding:9px 12px;min-height:62px;
+ background:#111;border-bottom:1px solid #292929;
+ flex-shrink:0
+}
+.back{
+ background:none;border:0;color:white;
+ font-size:27px;width:30px;cursor:pointer
+}
+.avatar{
+ width:40px;height:40px;flex-shrink:0;
+ border-radius:50%;background:#302443;
+ border:1px solid #a276ff;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;color:#d4baff;font-weight:bold;cursor:pointer
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile{flex:1;min-width:0;cursor:pointer;padding:4px 0}
+.profile h3{
+ font-size:15px;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap
+}
+.profile p{font-size:11px;color:#999;margin-top:3px}
+
+/* FOUNDER GOLDEN PROFILE */
+.golden-profile{
+ border-radius:8px;
+ position:relative;
+ overflow:hidden
+}
+.golden-profile h3{
+ color:#ffd76a!important;
+ text-shadow:0 0 7px #d99a24,0 0 15px #d99a2466;
+ animation:founderTextGlow 2s ease-in-out infinite alternate
+}
+.golden-avatar{
+ border:2px solid #e8b943!important;
+ animation:founderAvatarGlow 2s ease-in-out infinite alternate
+}
+@keyframes founderTextGlow{
+ from{text-shadow:0 0 5px #d99a24,0 0 10px #d99a2466}
+ to{text-shadow:0 0 10px #ffd76a,0 0 22px #e8b943}
+}
+@keyframes founderAvatarGlow{
+ from{box-shadow:0 0 5px #d9a52a99,0 0 10px #d9a52a44}
+ to{box-shadow:0 0 12px #ffd76a,0 0 25px #d9a52a99}
+}
+
+/* MESSAGES */
+.messages{
+ flex:1;min-height:0;overflow-y:auto;
+ padding:12px 10px;display:flex;
+ flex-direction:column;gap:7px;
+ overscroll-behavior:contain
+}
+.message{
+ position:relative;isolation:isolate;
+ max-width:80%;padding:8px 10px;
+ border-radius:11px;font-size:13px;
+ line-height:1.4;overflow:hidden;
+ overflow-wrap:anywhere;white-space:pre-wrap;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
+ -webkit-tap-highlight-color:transparent;
+ touch-action:pan-y
+}
+.message *{
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none
+}
+.received{
+ align-self:flex-start;background:#1c1c1c;
+ border:1px solid #303030;border-bottom-left-radius:3px
+}
+.sent{
+ align-self:flex-end;background:#34244d;
+ border:1px solid #684c91;border-bottom-right-radius:3px
+}
+
+/* FOUNDER GOLDEN MESSAGES */
+.golden-message{
+ background:linear-gradient(
+  135deg,#49320b,#8c6417 35%,
+  #d9a936 65%,#75500d
+ )!important;
+ border:1px solid #f2cf69!important;
+ color:#fff8df!important;
+ box-shadow:
+  0 0 9px #d6a52c66,
+  0 0 17px #d6a52c22,
+  inset 0 0 10px #ffe6a322
+}
+.golden-message:after{
+ content:"";
+ position:absolute;
+ z-index:0;
+ top:-100%;left:-100%;
+ width:65%;height:300%;
+ pointer-events:none;
+ background:linear-gradient(
+  90deg,transparent,
+  #fff5c022,#fff9d9aa,
+  #fff5c022,transparent
+ );
+ transform:rotate(35deg);
+ animation:goldenShine 3.5s linear infinite
+}
+@keyframes goldenShine{
+ 0%{left:-100%}
+ 100%{left:160%}
+}
+.message>*{position:relative;z-index:1}
+.message-meta{
+ display:flex;justify-content:flex-end;
+ align-items:center;gap:6px;
+ margin-top:5px;font-size:9px;color:#aaa
+}
+.golden-message .message-meta{color:#fff0bd}
+.message a{color:#c7a8ff;overflow-wrap:anywhere}
+.golden-message a{color:#fff4c4}
+.empty{
+ margin:auto;text-align:center;color:#888;
+ font-size:13px;line-height:1.7;padding:20px
+}
+.error{
+ color:#ff8585;text-align:center;
+ padding:15px;font-size:13px;overflow-wrap:anywhere
+}
+
+/* COMPOSER */
+.composer{
+ display:flex;align-items:center;gap:8px;
+ padding:9px 10px;
+ padding-bottom:max(9px,env(safe-area-inset-bottom));
+ background:#111;border-top:1px solid #292929;
+ flex-shrink:0
+}
+.composer input{
+ flex:1;width:0;min-width:0;height:43px;
+ background:#202020;border:1px solid #a276ff;
+ border-radius:24px;padding:10px 14px;
+ color:white;font-size:15px;outline:none
+}
+.composer button{
+ flex-shrink:0;width:43px;height:43px;
+ border:0;border-radius:50%;
+ background:#a276ff;color:white;
+ font-size:19px;cursor:pointer
+}
+.composer button:disabled{opacity:.5}
+
+/* MESSAGE POPUP */
+.popup{
+ display:none;position:fixed;z-index:1000;
+ width:220px;background:#191919;
+ border:1px solid #555;border-radius:12px;
+ padding:5px;box-shadow:0 8px 30px #000b
+}
+.popup button{
+ display:block;width:100%;padding:11px;
+ border:0;border-radius:8px;
+ background:transparent;color:white;
+ text-align:left;font-size:13px
+}
+.popup .danger{color:#ff8585}
+.star{font-size:10px;color:#ffd66b;margin-top:4px}
+.deleted{opacity:.7;font-style:italic}
+
+@media(prefers-reduced-motion:reduce){
+ .golden-message:after{animation:none}
+ .golden-profile h3{animation:none}
+ .golden-avatar{animation:none}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<button class="back" id="backButton" type="button">‹</button>
+
+<div class="avatar" id="friendAvatar">?</div>
+
+<div class="profile" id="friendProfileButton">
+<h3 id="friendName">Loading...</h3>
+<p id="chatStatus">Connecting...</p>
+</div>
+</header>
+
+<main class="messages" id="messages">
+<div class="empty">Loading conversation...</div>
+</main>
+
+<form class="composer" id="messageForm">
+<input
+ id="messageInput"
+ type="text"
+ placeholder="Type a message..."
+ maxlength="4000"
+ autocomplete="off"
+ enterkeyhint="send"
+ disabled
+>
+<button id="sendButton" type="submit" disabled>➤</button>
+</form>
+
+<div class="popup" id="messagePopup">
+<button type="button" id="starMessageButton">⭐ Star / Unstar Message</button>
+<button type="button" id="copyMessageButton">📋 Copy Message</button>
+<button type="button" id="deleteMeButton" class="danger">Delete for Me</button>
+<button type="button" id="deleteEveryoneButton" class="danger">Delete for Everyone</button>
+<button type="button" id="closePopupButton">Cancel</button>
+</div>
+
+<script type="module">
+
+import {auth,db} from "./firebase-config.js";
+
+import {onAuthStateChanged}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ doc,getDoc,collection,query,orderBy,
+ onSnapshot,addDoc,setDoc,updateDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const params=new URLSearchParams(location.search);
+const friendUid=params.get("uid");
+const chatId=params.get("chatId");
+
+const FOUNDER_UID="hUHlMacRdVbRSaUaxP99zoEY2mn2";
+
+const $=id=>document.getElementById(id);
+
+const messagesArea=$("messages");
+const messageInput=$("messageInput");
+const sendButton=$("sendButton");
+const messageForm=$("messageForm");
+const messagePopup=$("messagePopup");
+const deleteEveryoneButton=$("deleteEveryoneButton");
+
+let currentUser=null;
+let friendProfileData=null;
+
+let unsubscribeMessages=null;
+let unsubscribePresence=null;
+let unsubscribeTyping=null;
+
+let selectedMessage=null;
+let sending=false;
+let initialized=false;
+
+let presenceTimer=null;
+let typingTimer=null;
+let typingActive=false;
+
+let messageCache=[];
+let renderVersion=0;
+let longPressTimer=null;
+let touchStartX=0;
+let touchStartY=0;
+
+function showError(message){
+ messagesArea.replaceChildren();
+
+ const el=document.createElement("div");
+ el.className="error";
+ el.textContent=message;
+
+ messagesArea.appendChild(el);
+
+ $("chatStatus").textContent="Unavailable";
+ messageInput.disabled=true;
+ sendButton.disabled=true;
+}
+
+function closePopup(){
+ messagePopup.style.display="none";
+ selectedMessage=null;
+}
+
+function cleanup(){
+ [
+  unsubscribeMessages,
+  unsubscribePresence,
+  unsubscribeTyping
+ ].forEach(fn=>{
+  if(fn)fn();
+ });
+
+ unsubscribeMessages=null;
+ unsubscribePresence=null;
+ unsubscribeTyping=null;
+
+ clearInterval(presenceTimer);
+ clearTimeout(typingTimer);
+ clearTimeout(longPressTimer);
+
+ initialized=false;
+ closePopup();
+}
+
+function openFriendProfile(){
+ if(!currentUser||!friendUid||!chatId)return;
+
+ location.href="friend-profile.html?"+
+ new URLSearchParams({
+  uid:friendUid,
+  chatId:chatId
+ });
+}
+
+$("friendProfileButton").addEventListener("click",openFriendProfile);
+$("friendAvatar").addEventListener("click",openFriendProfile);
+
+$("backButton").addEventListener("click",()=>{
+ location.href="chat.html";
+});
+
+$("closePopupButton").addEventListener("click",closePopup);
+
+function formatTime(timestamp){
+ if(!timestamp?.toDate)return "Sending...";
+
+ return timestamp.toDate().toLocaleTimeString([],{
+  hour:"2-digit",
+  minute:"2-digit"
+ });
+}
+
+function formatMessageText(text){
+ const fragment=document.createDocumentFragment();
+ const regex=/(https?:\/\/[^\s]+)/g;
+
+ let last=0;
+ let match;
+
+ while((match=regex.exec(text))!==null){
+
+  fragment.appendChild(
+   document.createTextNode(
+    text.slice(last,match.index)
+   )
+  );
+
+  const a=document.createElement("a");
+  a.href=match[0];
+  a.textContent=match[0];
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+
+  fragment.appendChild(a);
+  last=regex.lastIndex;
+ }
+
+ fragment.appendChild(
+  document.createTextNode(text.slice(last))
+ );
+
+ return fragment;
+}
+
+/* PROFILE AVATAR */
+
+function showInitialAvatar(){
+ const avatar=$("friendAvatar");
+ const name=friendProfileData?.username||"Unknown user";
+
+ avatar.replaceChildren();
+ avatar.textContent=name.charAt(0).toUpperCase()||"?";
+}
+
+function showSelectedAvatar(){
+ const avatar=$("friendAvatar");
+
+ const avatarId=String(
+  friendProfileData?.avatarId||""
+ );
+
+ const match=/^cs_avatar_(0[1-9]|[12][0-9]|3[0-6])$/.exec(avatarId);
+
+ if(!match){
+  showInitialAvatar();
+  return;
+ }
+
+ const img=document.createElement("img");
+
+ img.src="./avatar-"+match[1]+".jpg";
+ img.alt=friendProfileData.avatarName||"Selected avatar";
+
+ img.onerror=()=>{
+  showInitialAvatar();
+ };
+
+ avatar.replaceChildren(img);
+}
+
+function showFriendAvatar(){
+ const avatar=$("friendAvatar");
+ const photoURL=friendProfileData?.photoURL;
+
+ if(photoURL){
+
+  const img=document.createElement("img");
+
+  img.src=photoURL;
+  img.alt="Profile picture";
+
+  img.onerror=()=>{
+   showSelectedAvatar();
+  };
+
+  avatar.replaceChildren(img);
+
+ }else{
+  showSelectedAvatar();
+ }
+}
+
+/* LOAD FRIEND AND APPLY GOLDEN PROFILE */
+
+async function loadFriend(){
+
+ const snap=await getDoc(
+  doc(db,"users",friendUid)
+ );
+
+ if(!snap.exists()){
+  throw new Error("Friend profile not found.");
+ }
+
+ friendProfileData=snap.data();
+
+ const name=friendProfileData.username||"Unknown user";
+
+ $("friendName").textContent=name;
+
+ const golden=friendUid===FOUNDER_UID;
+
+ $("friendProfileButton").classList.toggle(
+  "golden-profile",golden
+ );
+
+ $("friendAvatar").classList.toggle(
+  "golden-avatar",golden
+ );
+
+ showFriendAvatar();
+}
+
+
+async function verifyFriendship(){
+
+ const snap=await getDoc(
+  doc(db,"friends",chatId)
+ );
+
+ if(!snap.exists()){
+  throw new Error("This friendship no longer exists.");
+ }
+
+ const f=snap.data();
+
+ const valid=
+  (f.user1===currentUser.uid&&f.user2===friendUid)||
+  (f.user2===currentUser.uid&&f.user1===friendUid);
+
+ if(!valid){
+  throw new Error("You are not authorized for this conversation.");
+ }
+}
+
+function renderPresence(data){
+
+ if(data?.isOnline){
+
+  $("chatStatus").textContent="● Online";
+  $("chatStatus").style.color="#55d68b";
+
+ }else{
+
+  $("chatStatus").textContent="Offline";
+  $("chatStatus").style.color="#aaa";
+ }
+}
+
+function listenPresence(){
+
+ unsubscribePresence=onSnapshot(
+  doc(db,"presence",friendUid),
+
+  snap=>{
+   renderPresence(
+    snap.exists()?snap.data():null
+   );
+  },
+
+  error=>{
+   console.warn("Presence listener:",error);
+  }
+ );
+}
+
+async function updateMyPresence(online){
+
+ if(!currentUser)return;
+
+ try{
+
+  await setDoc(
+   doc(db,"presence",currentUser.uid),
+   {
+    isOnline:online,
+    lastSeen:serverTimestamp()
+   },
+   {merge:true}
+  );
+
+ }catch(error){
+  console.warn("Presence update:",error);
+ }
+}
+
+function startPresence(){
+
+ updateMyPresence(
+  document.visibilityState==="visible"
+ );
+
+ presenceTimer=setInterval(()=>{
+  updateMyPresence(
+   document.visibilityState==="visible"
+  );
+ },20000);
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(currentUser){
+  updateMyPresence(
+   document.visibilityState==="visible"
+  );
+ }
+});
+
+async function updateTyping(value){
+
+ if(!currentUser||!chatId)return;
+
+ try{
+
+  await setDoc(
+   doc(db,"chats",chatId,"typing",currentUser.uid),
+   {
+    uid:currentUser.uid,
+    isTyping:value,
+    updatedAt:serverTimestamp()
+   },
+   {merge:true}
+  );
+
+ }catch(error){
+  console.warn("Typing update:",error);
+ }
+}
+
+function stopTyping(){
+
+ clearTimeout(typingTimer);
+
+ if(typingActive){
+  typingActive=false;
+  updateTyping(false);
+ }
+}
+
+messageInput.addEventListener("input",()=>{
+
+ if(!initialized)return;
+
+ if(!typingActive){
+  typingActive=true;
+  updateTyping(true);
+ }
+
+ clearTimeout(typingTimer);
+
+ typingTimer=setTimeout(
+  stopTyping,1800
+ );
+});
+
+messageInput.addEventListener("blur",stopTyping);
+
+function listenTyping(){
+
+ unsubscribeTyping=onSnapshot(
+  doc(db,"chats",chatId,"typing",friendUid),
+
+  snap=>{
+
+   if(snap.exists()&&snap.data().isTyping){
+
+    $("chatStatus").textContent="Typing...";
+    $("chatStatus").style.color="#a276ff";
+
+   }else{
+
+    $("chatStatus").textContent="Chat active";
+    $("chatStatus").style.color="#aaa";
+   }
+  },
+
+  error=>{
+   console.warn("Typing listener:",error);
+  }
+ );
+}
+
+function stateRef(messageId){
+
+ return doc(
+  db,"chats",chatId,
+  "messages",messageId,
+  "userStates",currentUser.uid
+ );
+}
+
+async function getMyState(messageId){
+
+ const snap=await getDoc(
+  stateRef(messageId)
+ );
+
+ return snap.exists()?snap.data():{};
+}
+
+async function saveMyState(messageId,changes){
+
+ const ref=stateRef(messageId);
+
+ const snap=await getDoc(ref);
+
+ const old=snap.exists()?snap.data():{};
+
+ const data={
+  uid:currentUser.uid,
+  starred:old.starred===true,
+  deletedForMe:old.deletedForMe===true,
+  ...changes,
+  updatedAt:serverTimestamp()
+ };
+
+ await setDoc(ref,data,{merge:true});
+}
+
+/* MESSAGE POPUP */
+
+function showPopup(message,x,y){
+
+ selectedMessage=message;
+
+ /* Delete for Everyone only appears on my own messages */
+ deleteEveryoneButton.style.display=
+  message.senderUid===currentUser.uid
+  ?"block"
+  :"none";
+
+ messagePopup.style.display="block";
+
+ const w=220;
+ const h=messagePopup.offsetHeight||220;
+
+ messagePopup.style.left=
+  Math.max(8,Math.min(x,innerWidth-w-8))+"px";
+
+ messagePopup.style.top=
+  Math.max(8,Math.min(y,innerHeight-h-8))+"px";
+}
+
+function attachLongPress(element,message){
+
+ element.addEventListener("contextmenu",event=>{
+  event.preventDefault();
+
+  showPopup(
+   message,
+   event.clientX,
+   event.clientY
+  );
+ });
+
+ element.addEventListener("touchstart",event=>{
+
+  if(event.touches.length!==1)return;
+
+  const touch=event.touches[0];
+
+  touchStartX=touch.clientX;
+  touchStartY=touch.clientY;
+
+  clearTimeout(longPressTimer);
+
+  longPressTimer=setTimeout(()=>{
+
+   showPopup(
+    message,
+    touchStartX,
+    touchStartY
+   );
+
+  },550);
+
+ },{passive:true});
+
+ element.addEventListener("touchmove",event=>{
+
+  if(event.touches.length!==1){
+   clearTimeout(longPressTimer);
+   return;
+  }
+
+  const touch=event.touches[0];
+
+  const dx=touch.clientX-touchStartX;
+  const dy=touch.clientY-touchStartY;
+
+  if(Math.abs(dx)>12||Math.abs(dy)>12){
+   clearTimeout(longPressTimer);
+  }
+
+ },{passive:true});
+
+ ["touchend","touchcancel"].forEach(type=>{
+
+  element.addEventListener(type,()=>{
+   clearTimeout(longPressTimer);
+  },{passive:true});
+
+ });
+}
+
+/* RENDER MESSAGES */
+
+async function renderMessages(){
+
+ const version=++renderVersion;
+
+ messagesArea.replaceChildren();
+
+ if(messageCache.length===0){
+
+  const empty=document.createElement("div");
+
+  empty.className="empty";
+  empty.textContent="No messages yet. Say hello!";
+
+  messagesArea.appendChild(empty);
+
+  return;
+ }
+
+ const results=await Promise.all(
+
+  messageCache.map(async message=>{
+
+   try{
+    return await getMyState(message.id);
+   }catch(error){
+    console.error("Message state read:",error);
+    throw error;
+   }
+
+  })
+
+ );
+
+ if(version!==renderVersion)return;
+
+ let visibleCount=0;
+
+ messageCache.forEach((message,index)=>{
+
+  const state=results[index]||{};
+
+  if(state.deletedForMe===true)return;
+
+  visibleCount++;
+
+  const element=document.createElement("div");
+
+  element.className="message "+
+   (
+    message.senderUid===currentUser.uid
+    ?"sent"
+    :"received"
+   );
+
+  /* GOLDEN STYLE FOR FOUNDER'S MESSAGES */
+  if(message.senderUid===FOUNDER_UID){
+   element.classList.add("golden-message");
+  }
+
+  if(message.deleted===true){
+
+   element.classList.add("deleted");
+
+   element.textContent="This message was deleted.";
+
+  }else{
+
+   element.appendChild(
+    formatMessageText(message.text||"")
+   );
+  }
+
+  const meta=document.createElement("div");
+
+  meta.className="message-meta";
+
+  if(message.senderUid===currentUser.uid){
+
+   const status=document.createElement("span");
+
+   status.textContent=
+    message.seen===true
+    ?"Seen ✓✓"
+    :"Sent ✓";
+
+   meta.appendChild(status);
+  }
+
+  const time=document.createElement("span");
+
+  time.textContent=formatTime(message.createdAt);
+
+  meta.appendChild(time);
+  element.appendChild(meta);
+
+  if(state.starred===true){
+
+   const star=document.createElement("div");
+
+   star.className="star";
+   star.textContent="⭐ Starred";
+
+   element.appendChild(star);
+  }
+
+  attachLongPress(element,message);
+
+  messagesArea.appendChild(element);
+
+ });
+
+ if(visibleCount===0){
+
+  const empty=document.createElement("div");
+
+  empty.className="empty";
+  empty.textContent="No visible messages.";
+
+  messagesArea.appendChild(empty);
+ }
+
+ messagesArea.scrollTop=messagesArea.scrollHeight;
+}
+
+/* REAL-TIME MESSAGE LISTENER */
+
+function listenMessages(){
+
+ const messagesQuery=query(
+  collection(db,"chats",chatId,"messages"),
+  orderBy("createdAt","asc")
+ );
+
+ unsubscribeMessages=onSnapshot(
+
+  messagesQuery,
+
+  snapshot=>{
+
+   messageCache=snapshot.docs.map(item=>({
+    id:item.id,
+    ...item.data()
+   }));
+
+   renderMessages().catch(error=>{
+
+    console.error("Render error:",error);
+
+    showError(
+     "Could not display messages: "+error.message
+    );
+
+   });
+
+   snapshot.docs.forEach(item=>{
+
+    const data=item.data();
+
+    if(
+     data.senderUid!==currentUser.uid&&
+     data.seen!==true&&
+     data.deleted!==true
+    ){
+
+     updateDoc(item.ref,{
+      seen:true,
+      seenAt:serverTimestamp()
+     }).catch(error=>{
+      console.warn("Seen update:",error);
+     });
+
+    }
+
+   });
+
+  },
+
+  error=>{
+
+   console.error("Message listener:",error);
+
+   showError(
+    "Messages could not load: "+error.message
+   );
+
+  }
+
+ );
+}
+
+
+/* SEND MESSAGE */
+
+messageForm.addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ const text=messageInput.value.trim();
+
+ if(
+  !text||
+  !currentUser||
+  !initialized||
+  sending
+ )return;
+
+ sending=true;
+ sendButton.disabled=true;
+
+ try{
+
+  await addDoc(
+   collection(db,"chats",chatId,"messages"),
+   {
+    senderUid:currentUser.uid,
+    text:text,
+    createdAt:serverTimestamp()
+   }
+  );
+
+  messageInput.value="";
+
+  stopTyping();
+
+ }catch(error){
+
+  console.error("Send message error:",error);
+
+  alert(
+   "Message send nahi hua: "+error.message
+  );
+
+ }finally{
+
+  sending=false;
+
+  sendButton.disabled=!initialized;
+
+  messageInput.focus();
+ }
+
+});
+
+/* STAR / UNSTAR */
+
+$("starMessageButton").addEventListener("click",async()=>{
+
+ if(!selectedMessage)return;
+
+ const message=selectedMessage;
+
+ try{
+
+  const old=await getMyState(message.id);
+
+  await saveMyState(message.id,{
+   starred:old.starred!==true
+  });
+
+  closePopup();
+
+  await renderMessages();
+
+ }catch(error){
+
+  alert("Star update failed: "+error.message);
+
+ }
+
+});
+
+/* COPY */
+
+$("copyMessageButton").addEventListener("click",async()=>{
+
+ if(!selectedMessage)return;
+
+ const message=selectedMessage;
+
+ if(message.deleted===true){
+
+  alert("Deleted message cannot be copied.");
+
+  return;
+ }
+
+ try{
+
+  await navigator.clipboard.writeText(
+   message.text||""
+  );
+
+  closePopup();
+
+ }catch(error){
+
+  alert("Copy is not available on this device.");
+
+ }
+
+});
+
+/* DELETE FOR ME */
+
+$("deleteMeButton").addEventListener("click",async()=>{
+
+ if(!selectedMessage)return;
+
+ const message=selectedMessage;
+
+ try{
+
+  await saveMyState(message.id,{
+   deletedForMe:true
+  });
+
+  closePopup();
+
+  await renderMessages();
+
+ }catch(error){
+
+  alert("Could not delete message: "+error.message);
+
+ }
+
+});
+
+/* DELETE FOR EVERYONE */
+
+$("deleteEveryoneButton").addEventListener("click",async()=>{
+
+ if(!selectedMessage)return;
+
+ const message=selectedMessage;
+
+ /* Extra ownership check */
+ if(message.senderUid!==currentUser.uid){
+
+  closePopup();
+
+  alert(
+   "You can delete only your own messages for everyone."
+  );
+
+  return;
+ }
+
+ if(message.deleted===true){
+
+  closePopup();
+
+  return;
+ }
+
+ if(!confirm("Delete this message for everyone?"))return;
+
+ try{
+
+  await updateDoc(
+   doc(
+    db,"chats",chatId,
+    "messages",message.id
+   ),
+   {
+    text:"This message was deleted.",
+    deleted:true,
+    deletedAt:serverTimestamp()
+   }
+  );
+
+  closePopup();
+
+ }catch(error){
+
+  alert(
+   "Could not delete message: "+error.message
+  );
+
+ }
+
+});
+
+/* CLOSE POPUP WHEN CLICKING OUTSIDE */
+
+document.addEventListener("click",event=>{
+
+ if(
+  messagePopup.style.display==="block"&&
+  !messagePopup.contains(event.target)
+ ){
+
+  closePopup();
+
+ }
+
+});
+
+/* START CHAT */
+
+async function initialize(user){
+
+ currentUser=user;
+
+ if(
+  !friendUid||
+  !chatId||
+  friendUid===user.uid
+ ){
+
+  throw new Error("Invalid chat details.");
+
+ }
+
+ await verifyFriendship();
+
+ await loadFriend();
+
+ listenPresence();
+ listenTyping();
+ listenMessages();
+
+ startPresence();
+
+ initialized=true;
+
+ messageInput.disabled=false;
+ sendButton.disabled=false;
+
+ $("chatStatus").textContent="Chat active";
+}
+
+/* AUTH */
+
+onAuthStateChanged(auth,async user=>{
+
+ cleanup();
+
+ if(!user){
+
+  currentUser=null;
+
+  showError("Please sign in first.");
+
+  return;
+ }
+
+ try{
+
+  await initialize(user);
+
+ }catch(error){
+
+  console.error("Chat initialization:",error);
+
+  showError(
+   error.message||"Could not open chat."
+  );
+
+ }
+
+});
+
+/* CLEANUP WHEN LEAVING */
+
+window.addEventListener("pagehide",()=>{
+
+ stopTyping();
+
+ if(currentUser){
+  updateMyPresence(false);
+ }
+
+ cleanup();
+
+});
+
+</script>
+</body>
+</html>
+

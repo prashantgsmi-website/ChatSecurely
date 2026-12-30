@@ -1,0 +1,890 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Create Account - ChatSecurely</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: #111;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    padding: 28px 23px;
+    margin: 15px 0;
+}
+
+h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.line {
+    width: 110px;
+    height: 3px;
+    background: #3978ff;
+    margin: 0 auto 27px;
+    border-radius: 5px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 19px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    color: #ddd;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    background: #1b1b1b;
+    border: 1px solid #353535;
+    border-radius: 9px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 19px;
+}
+
+input:focus, select:focus {
+    border-color: #3978ff;
+}
+
+input::placeholder {
+    color: #777;
+}
+
+.username-status {
+    font-size: 12px;
+    margin-top: -12px;
+    margin-bottom: 17px;
+    line-height: 1.5;
+}
+
+.suggestions {
+    display: none;
+    margin-top: -5px;
+    margin-bottom: 20px;
+}
+
+.suggestions-title {
+    color: #bbb;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.suggestion-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.suggestion {
+    width: auto;
+    margin: 0;
+    padding: 9px 12px;
+    background: #1b1b1b;
+    border: 1px solid #3978ff;
+    border-radius: 7px;
+    color: #8eafff;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.dob-row {
+    display: flex;
+    gap: 8px;
+}
+
+.dob-row select {
+    min-width: 0;
+    flex: 1;
+}
+
+#signupForm > button[type="submit"] {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #2865e8;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message {
+    font-size: 13px;
+    text-align: center;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 23px;
+    font-size: 14px;
+    color: #999;
+}
+
+.login-link a {
+    color: #6190ff;
+    text-decoration: none;
+}
+
+.footer {
+    text-align: center;
+    color: #666;
+    font-size: 11px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>ChatSecurely</h1>
+    <div class="line"></div>
+
+    <h2>Create Account</h2>
+
+    <form id="signupForm">
+
+        <label for="username">Username</label>
+        <input type="text" id="username"
+            placeholder="Choose a username"
+            minlength="3" maxlength="20"
+            autocomplete="username"
+            pattern="[A-Za-z0-9_]{3,20}"
+            required>
+
+        <p class="username-status" id="usernameStatus"></p>
+
+        <div class="suggestions" id="suggestions">
+            <p class="suggestions-title">
+                Available suggestions for your username:
+            </p>
+            <div class="suggestion-list" id="suggestionList"></div>
+        </div>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email"
+            placeholder="Enter your email"
+            autocomplete="email" required>
+
+        <label for="phone">Phone Number (Optional)</label>
+        <input type="tel" id="phone"
+            placeholder="Enter phone number"
+            autocomplete="tel">
+
+        <label for="password">Create Password</label>
+        <input type="password" id="password"
+            placeholder="Create a password"
+            minlength="8"
+            autocomplete="new-password" required>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword"
+            placeholder="Confirm your password"
+            minlength="8"
+            autocomplete="new-password" required>
+
+        <label>Date of Birth (DOB)</label>
+
+        <div class="dob-row">
+            <select id="dobDay" required>
+                <option value="">Day</option>
+            </select>
+
+            <select id="dobMonth" required>
+                <option value="">Month</option>
+            </select>
+
+            <select id="dobYear" required>
+                <option value="">Year</option>
+            </select>
+        </div>
+
+        <button type="submit" id="createButton">
+            CREATE ACCOUNT
+        </button>
+
+        <p class="message" id="message"></p>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="index.html">Login</a>
+    </div>
+
+    <p class="footer">
+        Secure messaging. Private conversations.
+    </p>
+
+</div>
+
+<script type="module">
+
+import { auth, db } from "./firebase-config.js";
+
+import {
+    createUserWithEmailAndPassword,
+    sendEmailVerification,
+    updateProfile,
+    signOut,
+    deleteUser
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+    doc,
+    getDoc,
+    runTransaction,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+
+// DOB DROPDOWNS
+
+const daySelect = document.getElementById("dobDay");
+const monthSelect = document.getElementById("dobMonth");
+const yearSelect = document.getElementById("dobYear");
+
+const months = [
+    "January", "February", "March", "April",
+    "May", "June", "July", "August",
+    "September", "October", "November", "December"
+];
+
+for (let i = 1; i <= 31; i++) {
+    daySelect.add(new Option(i, i));
+}
+
+months.forEach((month, index) => {
+    monthSelect.add(new Option(month, index + 1));
+});
+
+const currentYear = new Date().getFullYear();
+
+for (let year = currentYear; year >= 1900; year--) {
+    yearSelect.add(new Option(year, year));
+}
+
+
+// DOB VALIDATION
+
+function getDOB() {
+
+    const day = Number(daySelect.value);
+    const month = Number(monthSelect.value);
+    const year = Number(yearSelect.value);
+
+    if (!day || !month || !year) return null;
+
+    const date = new Date(Date.UTC(year, month - 1, day));
+
+    if (
+        date.getUTCFullYear() !== year ||
+        date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day
+    ) return null;
+
+    const today = new Date();
+
+    const todayUTC = Date.UTC(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+    );
+
+    if (date.getTime() > todayUTC) return null;
+
+    return { year, month, day };
+}
+
+
+// STRICT AGE ELIGIBILITY: 18 YEARS OR OLDER
+
+function checkAgeEligibility(dob) {
+
+    if (!dob) return false;
+
+    const today = new Date();
+
+    const todayUTC = Date.UTC(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+    );
+
+    const eighteenthBirthday = Date.UTC(
+        dob.year + 18,
+        dob.month - 1,
+        dob.day
+    );
+
+    return eighteenthBirthday <= todayUTC;
+}
+
+
+// USERNAME SYSTEM
+
+const usernameInput = document.getElementById("username");
+const usernameStatus = document.getElementById("usernameStatus");
+const suggestionsBox = document.getElementById("suggestions");
+const suggestionList = document.getElementById("suggestionList");
+
+let usernameAvailable = false;
+let checkedUsername = "";
+let checkNumber = 0;
+let debounceTimer;
+
+function normalizeUsername(value) {
+    return value.trim().toLowerCase();
+}
+
+function showStatus(text, color) {
+    usernameStatus.textContent = text;
+    usernameStatus.style.color = color;
+}
+
+function hideSuggestions() {
+    suggestionsBox.style.display = "none";
+    suggestionList.innerHTML = "";
+}
+
+function generateSuggestions(base) {
+
+    const suffixes = [
+        "01", "07", "11", "25", "99",
+        "123", "007", "2026", "24", "08",
+        "10", "15", "21", "77", "88",
+        "101", "786", "999", "001", "100",
+        "22", "33", "55", "66", "777",
+        "09", "12", "18", "27", "90"
+    ];
+
+    return suffixes.map(suffix => {
+
+        const prefix = base.slice(
+            0,
+            20 - suffix.length - 1
+        );
+
+        return prefix + "_" + suffix;
+    });
+}
+
+async function checkUsername() {
+
+    const thisCheck = ++checkNumber;
+
+    const username = normalizeUsername(usernameInput.value);
+
+    usernameAvailable = false;
+    checkedUsername = "";
+
+    hideSuggestions();
+
+    if (username.length < 3) {
+        showStatus(
+            "Username must contain at least 3 characters.",
+            "#ff7777"
+        );
+        return;
+    }
+
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        showStatus(
+            "Use only letters, numbers and underscores.",
+            "#ff7777"
+        );
+        return;
+    }
+
+    showStatus("Checking username...", "#65a0ff");
+
+    try {
+
+        const originalRef = doc(db, "usernames", username);
+        const originalSnap = await getDoc(originalRef);
+
+        if (thisCheck !== checkNumber) return;
+
+        if (!originalSnap.exists()) {
+
+            usernameAvailable = true;
+            checkedUsername = username;
+
+            showStatus(
+                "✓ This username is available! You can use it.",
+                "#65d98a"
+            );
+
+            return;
+        }
+
+        showStatus(
+            "✕ This username is already taken.",
+            "#ff6666"
+        );
+
+        const candidates = generateSuggestions(username);
+
+        const checked = await Promise.all(
+            candidates.map(async candidate => {
+
+                const ref = doc(db, "usernames", candidate);
+                const snap = await getDoc(ref);
+
+                return {
+                    username: candidate,
+                    available: !snap.exists()
+                };
+            })
+        );
+
+        if (thisCheck !== checkNumber) return;
+
+        const availableNames = checked
+            .filter(item => item.available)
+            .slice(0, 15);
+
+        if (availableNames.length === 0) {
+            showStatus(
+                "This username is taken. No available suggestions found yet.",
+                "#ff7777"
+            );
+            return;
+        }
+
+        suggestionsBox.style.display = "block";
+
+        availableNames.forEach(item => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "suggestion";
+            button.textContent = item.username;
+
+            button.addEventListener("click", () => {
+
+                usernameInput.value = item.username;
+                checkUsername();
+            });
+
+            suggestionList.appendChild(button);
+        });
+
+    } catch (error) {
+
+        if (thisCheck !== checkNumber) return;
+
+        console.error(error);
+
+        showStatus(
+            "Could not check username. Please try again.",
+            "#ff7777"
+        );
+    }
+}
+
+usernameInput.addEventListener("input", () => {
+
+    clearTimeout(debounceTimer);
+
+    usernameAvailable = false;
+    checkedUsername = "";
+
+    debounceTimer = setTimeout(checkUsername, 500);
+});
+
+
+// UNIQUE ID GENERATOR
+
+function generateUniqueId() {
+
+    if (!globalThis.crypto ||
+        typeof globalThis.crypto.getRandomValues !== "function") {
+        throw new Error("SECURE_RANDOM_UNAVAILABLE");
+    }
+
+    const randomArray = new Uint32Array(1);
+
+    crypto.getRandomValues(randomArray);
+
+    const number = randomArray[0] % 100000000;
+
+    return "CS-" + String(number).padStart(8, "0");
+}
+
+
+// FIRESTORE PROFILE CREATION
+
+async function createUserRecords(user, username, phone) {
+
+    const userRef = doc(db, "users", user.uid);
+    const privateRef = doc(db, "privateUsers", user.uid);
+    const usernameRef = doc(db, "usernames", username);
+
+    // Try several candidates in case an ID is already taken.
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+
+        const uniqueId = generateUniqueId();
+
+        const uniqueIdRef = doc(db, "uniqueIds", uniqueId);
+
+        try {
+
+            await runTransaction(db, async transaction => {
+
+                // Read all documents before writing.
+
+                const usernameSnap =
+                    await transaction.get(usernameRef);
+
+                const uniqueIdSnap =
+                    await transaction.get(uniqueIdRef);
+
+                const userSnap =
+                    await transaction.get(userRef);
+
+                const privateSnap =
+                    await transaction.get(privateRef);
+
+                if (usernameSnap.exists()) {
+                    throw new Error("USERNAME_TAKEN");
+                }
+
+                if (uniqueIdSnap.exists()) {
+                    throw new Error("UNIQUE_ID_TAKEN");
+                }
+
+                if (userSnap.exists() || privateSnap.exists()) {
+                    throw new Error("PROFILE_ALREADY_EXISTS");
+                }
+
+                // Reserve username.
+
+                transaction.set(usernameRef, {
+                    uid: user.uid,
+                    username: username,
+                    createdAt: serverTimestamp()
+                });
+
+                // Reserve permanent Unique ID.
+
+                transaction.set(uniqueIdRef, {
+                    uid: user.uid,
+                    uniqueId: uniqueId,
+                    createdAt: serverTimestamp()
+                });
+
+                // Create public profile.
+
+                transaction.set(userRef, {
+                    username: username,
+                    uniqueId: uniqueId,
+                    bio: "",
+                    photoURL: "",
+                    createdAt: serverTimestamp()
+                });
+
+                // Create private profile.
+
+                transaction.set(privateRef, {
+                    email: user.email,
+                    phone: phone,
+                });
+            });
+
+            return uniqueId;
+
+        } catch (error) {
+
+            if (error.message === "UNIQUE_ID_TAKEN") {
+                continue;
+            }
+
+            throw error;
+        }
+    }
+
+    throw new Error("UNIQUE_ID_GENERATION_FAILED");
+}
+
+
+// SIGNUP SYSTEM
+
+const form = document.getElementById("signupForm");
+const message = document.getElementById("message");
+const createButton = document.getElementById("createButton");
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const username = normalizeUsername(usernameInput.value);
+
+    const email = document.getElementById("email").value.trim();
+
+    const phone = document.getElementById("phone").value.trim();
+
+    const password = document.getElementById("password").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    const dob = getDOB();
+
+    if (!usernameAvailable || checkedUsername !== username) {
+
+        showStatus(
+            "Please select an available username first.",
+            "#ff7777"
+        );
+
+        await checkUsername();
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        message.style.color = "#ff5555";
+        message.textContent = "Passwords do not match.";
+        return;
+    }
+
+    if (!dob) {
+        message.style.color = "#ff5555";
+        message.textContent = "Please select a valid date of birth.";
+        return;
+    }
+
+    // STRICT 18+ CHECK
+
+    if (!checkAgeEligibility(dob)) {
+        message.style.color = "#ff5555";
+        message.textContent =
+            "You must be at least 18 years old to create a ChatSecurely account.";
+        return;
+    }
+
+    createButton.disabled = true;
+    createButton.textContent = "PLEASE WAIT...";
+
+    message.style.color = "#65a0ff";
+    message.textContent = "Creating your account and profile...";
+
+    let newUser = null;
+    let profileCreated = false;
+
+    try {
+
+        // 1. Create Firebase Authentication account.
+
+        const credential = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        newUser = credential.user;
+
+        // 2. Set username as Firebase display name.
+
+        await updateProfile(newUser, {
+            displayName: username
+        });
+
+        // 3. Create all Firestore records together.
+
+        const uniqueId = await createUserRecords(
+            newUser,
+            username,
+            phone
+        );
+
+        profileCreated = true;
+
+        // 4. Send email verification.
+
+        try {
+
+            await sendEmailVerification(newUser);
+
+        } catch (emailError) {
+
+            console.error("Verification email error:", emailError);
+
+            try {
+                await signOut(auth);
+            } catch (signOutError) {
+                console.error(signOutError);
+            }
+
+            message.style.color = "#ffbb55";
+            message.textContent =
+                "Your account and profile were created with ID " +
+                uniqueId +
+                ", but the verification email could not be sent. Please contact support to resend it.";
+
+            form.reset();
+
+            usernameAvailable = false;
+            checkedUsername = "";
+
+            hideSuggestions();
+
+            showStatus("Choose a username.", "#999999");
+
+            return;
+        }
+
+        // 5. Sign out after successful verification email.
+
+        try {
+            await signOut(auth);
+        } catch (signOutError) {
+            console.error("Sign-out error:", signOutError);
+        }
+
+        message.style.color = "#65d98a";
+
+        message.textContent =
+            "Account created successfully! Your ChatSecurely ID is " +
+            uniqueId +
+            ". Check your email and click the verification link before logging in.";
+
+        form.reset();
+
+        usernameAvailable = false;
+        checkedUsername = "";
+
+        hideSuggestions();
+
+        showStatus("Choose a username.", "#999999");
+
+    } catch (error) {
+
+        console.error(error);
+
+        // Only clean up the Authentication account if
+        // the Firestore transaction did not complete.
+
+        if (newUser && !profileCreated && auth.currentUser) {
+
+            try {
+
+                await deleteUser(auth.currentUser);
+
+            } catch (deleteError) {
+
+                console.error("Account cleanup error:", deleteError);
+
+                try {
+                    await signOut(auth);
+                } catch (signOutError) {
+                    console.error(signOutError);
+                }
+            }
+        }
+
+        message.style.color = "#ff5555";
+
+        if (error.message === "USERNAME_TAKEN") {
+
+            message.textContent =
+                "Someone just claimed this username. Please choose another.";
+
+            usernameAvailable = false;
+            checkedUsername = "";
+
+            await checkUsername();
+
+        } else if (error.message === "PROFILE_ALREADY_EXISTS") {
+
+            message.textContent =
+                "A profile already exists for this account. Please contact support.";
+
+        } else if (error.message === "SECURE_RANDOM_UNAVAILABLE") {
+
+            message.textContent =
+                "Secure ID generation is unavailable. Please open the secure HTTPS version of the app.";
+
+        } else if (error.message === "UNIQUE_ID_GENERATION_FAILED") {
+
+            message.textContent =
+                "Could not generate a unique ID. Please try again.";
+
+        } else if (error.code === "auth/email-already-in-use") {
+
+            message.textContent =
+                "This email already has an account.";
+
+        } else if (error.code === "auth/invalid-email") {
+
+            message.textContent =
+                "Please enter a valid email address.";
+
+        } else if (error.code === "auth/weak-password") {
+
+            message.textContent =
+                "Please choose a stronger password.";
+
+        } else {
+
+            message.textContent =
+                "Something went wrong: " + error.message;
+        }
+
+    } finally {
+
+        createButton.disabled = false;
+        createButton.textContent = "CREATE ACCOUNT";
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Friend Profile - ChatSecurely</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080808;color:white;font-family:Arial,sans-serif;
+ min-height:100vh;padding:18px;
+}
+
+header{
+ display:flex;align-items:center;gap:15px;
+ margin-bottom:25px
+}
+.back{
+ background:#191919;color:white;border:1px solid #333;
+ border-radius:10px;padding:10px 15px;
+ font-size:17px;cursor:pointer
+}
+header h2{font-size:19px}
+
+.profile{
+ position:relative;overflow:hidden;isolation:isolate;
+ display:flex;flex-direction:column;align-items:center;text-align:center;
+ padding:25px 15px;background:#151515;
+ border:1px solid #303030;border-radius:18px;
+}
+
+.avatar{
+ width:115px;height:115px;border-radius:50%;
+ background:#302443;border:2px solid #a276ff;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;color:#d4baff;font-size:45px;font-weight:bold;
+ cursor:pointer;position:relative;z-index:1;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+.username{
+ font-size:22px;margin-top:20px;
+ overflow-wrap:anywhere;position:relative;z-index:1
+}
+.bio{
+ color:#aaa;font-size:14px;margin-top:10px;
+ line-height:1.6;overflow-wrap:anywhere;
+ position:relative;z-index:1
+}
+.hint{
+ color:#777;font-size:11px;margin-top:9px;
+ position:relative;z-index:1
+}
+
+.badge{
+ display:none;margin-top:13px;padding:7px 13px;
+ border-radius:20px;font-size:11px;font-weight:bold;
+ letter-spacing:.5px;position:relative;z-index:1
+}
+.founder-badge{
+ display:inline-block;
+ color:#ffe7a1;
+ background:#49330d;
+ border:1px solid #e4bd58;
+ box-shadow:0 0 12px #e4bd5844;
+ animation:badgeGlow 2s ease-in-out infinite alternate
+}
+.premium-badge{
+ display:inline-block;color:#d7bdff;
+ background:#302044;border:1px solid #a276ff
+}
+
+.details{
+ margin-top:18px;background:#151515;
+ border:1px solid #303030;border-radius:15px;
+ padding:18px;position:relative;
+ overflow:hidden;isolation:isolate
+}
+.section-title{
+ font-size:14px;color:#a276ff;
+ font-weight:bold;letter-spacing:.6px;
+ margin-bottom:4px;position:relative;z-index:1
+}
+.section-subtitle{
+ font-size:11px;color:#777;
+ margin-bottom:8px;position:relative;z-index:1
+}
+.detail{
+ padding:13px 0;border-bottom:1px solid #303030;
+ position:relative;z-index:1
+}
+.detail:last-child{border-bottom:0}
+.label{color:#888;font-size:12px;margin-bottom:7px}
+.value{
+ color:white;font-size:15px;
+ overflow-wrap:anywhere;line-height:1.5
+}
+.loading{
+ text-align:center;color:#999;
+ margin-top:60px;overflow-wrap:anywhere
+}
+.error{
+ color:#ff8585;text-align:center;
+ line-height:1.6;padding:15px
+}
+
+.overlay{
+ display:none;position:fixed;inset:0;background:#000e;
+ align-items:center;justify-content:center;
+ padding:20px;z-index:10
+}
+.overlay.show{display:flex}
+.overlay img{
+ max-width:100%;max-height:85vh;
+ object-fit:contain;border-radius:12px
+}
+.closeImage{
+ position:absolute;top:20px;right:20px;
+ background:#252525;border:1px solid #555;
+ color:white;border-radius:50%;
+ width:40px;height:40px;font-size:22px;cursor:pointer
+}
+
+/* FOUNDER GOLDEN THEME */
+.golden-profile{
+ background:linear-gradient(
+  135deg,#211a0a,#17130b,#30230d,#171717
+ );
+ border:1px solid #c69b43;
+ box-shadow:0 0 18px #d6a83d44;
+ animation:goldBorderGlow 2.5s ease-in-out infinite alternate
+}
+.golden-profile:after,
+.golden-details:after{
+ content:"";position:absolute;
+ inset:-100% -50%;
+ pointer-events:none;z-index:0;
+ background:linear-gradient(
+  110deg,transparent 42%,
+  #fff1b522 48%,#fff7cfaa 50%,
+  #fff1b522 52%,transparent 58%
+ );
+ animation:profileShine 3.5s linear infinite
+}
+@keyframes profileShine{
+ 0%{transform:translateX(-45%)}
+ 100%{transform:translateX(65%)}
+}
+@keyframes goldBorderGlow{
+ from{box-shadow:0 0 10px #d6a83d22}
+ to{box-shadow:0 0 25px #e7c15f77}
+}
+@keyframes badgeGlow{
+ from{box-shadow:0 0 5px #e4bd5844}
+ to{box-shadow:0 0 17px #e4bd58aa}
+}
+.golden-profile .avatar{
+ border:3px solid #e7c15f;
+ animation:avatarGoldGlow 2s ease-in-out infinite alternate
+}
+@keyframes avatarGoldGlow{
+ from{box-shadow:0 0 8px #e4bd5866}
+ to{box-shadow:0 0 24px #ffe39a}
+}
+.golden-profile .username{
+ color:#f4d47e;
+ text-shadow:0 0 10px #d6a83d88
+}
+.golden-profile .bio{color:#e2c77f}
+.golden-details{
+ background:linear-gradient(
+  120deg,#211a0a,#171717,#30230d
+ );
+ border:1px solid #b58a36;
+ box-shadow:0 0 16px #d5a63a33;
+}
+.golden-details .section-title{color:#f2d17c}
+.golden-details .detail{border-color:#6b5428}
+.golden-details .label{color:#c5a65e}
+.golden-details .value{
+ color:#ffe39a;
+ text-shadow:0 0 7px #d6a83d55
+}
+.founder-note{
+ position:relative;z-index:1;
+ margin-top:15px;padding:12px;
+ border:1px solid #9c762d;
+ border-radius:10px;background:#241b0b;
+ color:#f4d88e;font-size:12px;line-height:1.6
+}
+
+@media(prefers-reduced-motion:reduce){
+ .golden-profile:after,.golden-details:after,
+ .golden-profile,.golden-profile .avatar,
+ .founder-badge{animation:none}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <button class="back" id="backButton" type="button">←</button>
+ <h2>Friend Profile</h2>
+</header>
+
+<div id="loading" class="loading">Loading profile...</div>
+
+<div id="profileContent" style="display:none">
+
+ <div class="profile" id="profileCard">
+  <div class="avatar" id="avatar"></div>
+
+  <p class="hint">Tap profile picture to enlarge</p>
+
+  <h2 class="username" id="username"></h2>
+  <p class="bio" id="bio"></p>
+
+  <div class="badge" id="accountBadge"></div>
+  <div class="badge" id="premiumBadge"></div>
+
+  <div class="founder-note" id="founderNote" style="display:none">
+   Official ChatSecurely Founder Account<br>
+   Lifetime Premium · Permanent Access · No Expiry
+  </div>
+ </div>
+
+ <div class="details" id="detailsCard">
+
+  <p class="section-title">PROFILE INFORMATION</p>
+  <p class="section-subtitle">Public profile details</p>
+
+  <div class="detail">
+   <p class="label">USERNAME</p>
+   <p class="value" id="usernameDetail"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">UNIQUE CHATSECURELY ID</p>
+   <p class="value" id="uniqueId"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">BIO</p>
+   <p class="value" id="bioDetail"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">PROFILE PHOTO</p>
+   <p class="value" id="photoStatus"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">SELECTED AVATAR</p>
+   <p class="value" id="avatarStatus"></p>
+  </div>
+ </div>
+
+ <div class="details" id="accountDetails">
+
+  <p class="section-title">ACCOUNT INFORMATION</p>
+  <p class="section-subtitle">ChatSecurely membership details</p>
+
+  <div class="detail">
+   <p class="label">ACCOUNT TYPE</p>
+   <p class="value" id="accountType"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">ACCOUNT STATUS</p>
+   <p class="value" id="accountStatus"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">MEMBERSHIP</p>
+   <p class="value" id="membership"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">PREMIUM ACCESS</p>
+   <p class="value" id="premiumAccess"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">PREMIUM EXPIRY</p>
+   <p class="value" id="premiumExpiry"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">ACCOUNT CREATED</p>
+   <p class="value" id="createdAt"></p>
+  </div>
+
+  <div class="detail">
+   <p class="label">FOUNDER STATUS</p>
+   <p class="value" id="founderStatus"></p>
+  </div>
+
+ </div>
+
+</div>
+
+<div id="imageOverlay" class="overlay">
+ <button class="closeImage" id="closeImage" type="button">×</button>
+ <img id="largeImage" alt="Enlarged profile picture">
+</div>
+
+<script type="module">
+
+import {auth,db} from "./firebase-config.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ doc,getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const FOUNDER_UID="hUHlMacRdVbRSaUaxP99zoEY2mnH2";
+
+const params=new URLSearchParams(location.search);
+const friendUid=params.get("uid");
+const chatId=params.get("chatId");
+
+const $=id=>document.getElementById(id);
+
+const loading=$("loading");
+const profileContent=$("profileContent");
+const avatar=$("avatar");
+const overlay=$("imageOverlay");
+
+let friendProfileData=null;
+
+$("backButton").addEventListener("click",()=>{
+ if(chatId&&friendUid){
+  location.href="private-chat.html?"+
+   new URLSearchParams({uid:friendUid,chatId:chatId});
+ }else{
+  history.back();
+ }
+});
+
+/* IMAGE ENLARGE */
+
+avatar.addEventListener("click",()=>{
+ const img=avatar.querySelector("img");
+ if(!img||!img.src)return;
+
+ $("largeImage").src=img.src;
+ overlay.classList.add("show");
+});
+
+$("closeImage").addEventListener("click",()=>{
+ overlay.classList.remove("show");
+});
+
+overlay.addEventListener("click",event=>{
+ if(event.target===overlay){
+  overlay.classList.remove("show");
+ }
+});
+
+function showError(message){
+ loading.style.display="block";
+ loading.textContent=message;
+ loading.classList.add("error");
+ profileContent.style.display="none";
+}
+
+/* SAFE DISPLAY HELPERS */
+
+function setText(id,value,fallback="Not available"){
+ $(id).textContent=
+  value!==undefined&&value!==null&&String(value).trim()!==""
+  ?String(value)
+  :fallback;
+}
+
+function formatDate(value){
+
+ if(!value)return "Not available";
+
+ let date=null;
+
+ if(value.toDate&&typeof value.toDate==="function"){
+  date=value.toDate();
+ }else if(value instanceof Date){
+  date=value;
+ }else if(typeof value==="number"){
+  date=new Date(value);
+ }else if(typeof value==="string"){
+  date=new Date(value);
+ }
+
+ if(!date||isNaN(date.getTime())){
+  return "Not available";
+ }
+
+ return date.toLocaleDateString(undefined,{
+  year:"numeric",month:"long",day:"numeric"
+ });
+}
+
+/* AVATAR DISPLAY */
+
+function showInitialAvatar(){
+ const username=friendProfileData?.username||"Unknown user";
+ avatar.replaceChildren();
+ avatar.textContent=username.charAt(0).toUpperCase()||"?";
+}
+
+function showSelectedAvatar(){
+ const avatarId=String(friendProfileData?.avatarId||"");
+
+ const match=/^cs_avatar_(0[1-9]|[12][0-9]|3[0-6])$/.exec(avatarId);
+
+ if(!match){
+  showInitialAvatar();
+  return;
+ }
+
+ const img=document.createElement("img");
+ img.src="./avatar-"+match[1]+".jpg";
+ img.alt=friendProfileData.avatarName||"Selected avatar";
+
+ img.onerror=()=>{
+  showInitialAvatar();
+ };
+
+ avatar.replaceChildren(img);
+}
+
+function showFriendAvatar(){
+
+ const photoURL=friendProfileData?.photoURL;
+
+ if(photoURL){
+
+  const img=document.createElement("img");
+  img.src=photoURL;
+  img.alt="Friend profile picture";
+
+  img.onerror=()=>{
+   showSelectedAvatar();
+  };
+
+  avatar.replaceChildren(img);
+
+ }else{
+  showSelectedAvatar();
+ }
+}
+
+/* ACCOUNT INFORMATION */
+
+function loadAccountInformation(isFounder){
+
+ const data=friendProfileData;
+
+ setText("username",data.username,"Unknown user");
+ setText("usernameDetail",data.username,"Unknown user");
+ setText("bio",data.bio,"No bio available");
+ setText("bioDetail",data.bio,"No bio available");
+
+ setText(
+  "uniqueId",
+  data.uniqueId||data.csId,
+  "Not available"
+ );
+
+ setText(
+  "photoStatus",
+  data.photoURL?"Custom profile photo":"No custom photo"
+ );
+
+ setText(
+  "avatarStatus",
+  data.avatarName||data.avatarId,
+  data.photoURL?"Custom profile picture":"Default avatar"
+ );
+
+ setText(
+  "accountType",
+  isFounder?"Official Founder Account":"Standard ChatSecurely Account"
+ );
+
+ setText(
+  "accountStatus",
+  "Profile available"
+ );
+
+ setText(
+  "membership",
+  isFounder?"Founder Membership":"Standard Membership"
+ );
+
+ setText(
+  "premiumAccess",
+  isFounder?"Lifetime Premium · Permanent Access":"Not publicly listed"
+ );
+
+ setText(
+  "premiumExpiry",
+  isFounder?"No Expiry · Lifetime Access":"Not publicly listed"
+ );
+
+ setText(
+  "createdAt",
+  formatDate(
+   data.createdAt||data.createdOn||data.joinedAt
+  )
+ );
+
+ setText(
+  "founderStatus",
+  isFounder?"Official ChatSecurely Founder":"Standard Member"
+ );
+
+ if(isFounder){
+
+  $("accountBadge").textContent="★ OFFICIAL FOUNDER";
+  $("accountBadge").className="badge founder-badge";
+
+  $("premiumBadge").textContent="✦ LIFETIME PREMIUM";
+  $("premiumBadge").className="badge premium-badge";
+
+  $("founderNote").style.display="block";
+
+  $("profileCard").classList.add("golden-profile");
+  $("detailsCard").classList.add("golden-details");
+  $("accountDetails").classList.add("golden-details");
+
+ }else{
+
+  $("accountBadge").textContent="CHATSECURELY MEMBER";
+  $("accountBadge").className="badge premium-badge";
+
+  $("premiumBadge").style.display="none";
+  $("founderNote").style.display="none";
+ }
+}
+
+/* PROFILE LOADING */
+
+onAuthStateChanged(auth,async user=>{
+
+ if(!user){
+  showError("Please sign in first.");
+  return;
+ }
+
+ if(!friendUid||!chatId||friendUid===user.uid){
+  showError("Invalid friend profile.");
+  return;
+ }
+
+ try{
+
+  /* VERIFY FRIENDSHIP */
+
+  const friendshipSnapshot=await getDoc(
+   doc(db,"friends",chatId)
+  );
+
+  if(!friendshipSnapshot.exists()){
+   showError("Friendship not found.");
+   return;
+  }
+
+  const friendship=friendshipSnapshot.data();
+
+  const isMember=
+   (friendship.user1===user.uid&&friendship.user2===friendUid)
+   ||
+   (friendship.user2===user.uid&&friendship.user1===friendUid);
+
+  if(!isMember){
+   showError("You cannot view this profile.");
+   return;
+  }
+
+  /* LOAD PUBLIC PROFILE */
+
+  const profileSnapshot=await getDoc(
+   doc(db,"users",friendUid)
+  );
+
+  if(!profileSnapshot.exists()){
+   showError("Profile not found.");
+   return;
+  }
+
+  friendProfileData=profileSnapshot.data();
+
+  /* STRICT FOUNDER UID VERIFICATION */
+
+  const isFounder=friendUid===FOUNDER_UID;
+
+  /* DISPLAY PROFILE PHOTO */
+
+  showFriendAvatar();
+
+  /* DISPLAY PROFILE AND ACCOUNT INFORMATION */
+
+  loadAccountInformation(isFounder);
+
+  loading.style.display="none";
+  profileContent.style.display="block";
+
+ }catch(error){
+
+  console.error("Friend profile error:",error);
+
+  showError(
+   "Could not load profile. Please check your connection and Firestore permissions."
+  );
+
+ }
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "ChatSecurely",
+  "short_name": "ChatSecurely",
+  "description": "Chat privately and securely with your friends and family.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Add Friends</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080808;color:white;
+ font-family:Arial,sans-serif;
+ padding:22px 15px;
+}
+
+h2{font-size:24px;margin-bottom:9px}
+.subtitle{color:#888;font-size:13px;margin-bottom:22px}
+.search-box{display:flex;gap:9px}
+
+input{
+ min-width:0;flex:1;padding:14px;
+ background:#191919;border:1px solid #383838;
+ border-radius:11px;color:white;font-size:14px;outline:none;
+}
+
+.search-button{
+ padding:0 17px;border:0;border-radius:11px;
+ background:#a276ff;color:white;font-weight:bold;cursor:pointer;
+}
+
+.section-title{color:#aaa;font-size:13px;margin:25px 0 12px}
+
+.result{
+ display:flex;align-items:center;gap:12px;
+ background:#171717;border:1px solid #292929;
+ border-radius:13px;padding:13px;margin-bottom:11px;
+}
+
+.avatar{
+ width:52px;height:52px;border-radius:50%;
+ background:#302443;border:1px solid #a276ff;
+ display:flex;align-items:center;justify-content:center;
+ color:#d4baff;font-size:20px;font-weight:bold;
+ flex-shrink:0;cursor:pointer;overflow:hidden;
+}
+
+.avatar img,.big-avatar img{
+ width:100%;height:100%;object-fit:cover;
+}
+
+.user-info{flex:1;min-width:0;cursor:pointer}
+.user-info h3{font-size:15px;margin-bottom:5px}
+.user-info p{color:#999;font-size:12px;overflow-wrap:anywhere}
+
+.send{
+ background:#29213c;color:#d4baff;border:1px solid #65469b;
+ border-radius:9px;padding:10px;font-size:12px;cursor:pointer;
+}
+.send:disabled{opacity:.5}
+
+.empty{
+ text-align:center;padding:40px 12px;
+ color:#777;font-size:14px;line-height:1.6;
+}
+
+/* GOLDEN FOUNDER RESULT */
+
+.founder-result{
+ position:relative;overflow:hidden;
+ background:linear-gradient(120deg,#211a0b,#171717,#30230e);
+ border:1px solid #d9ad4c;
+ box-shadow:0 0 17px #d9ad4c25;
+}
+
+.founder-result:before,.founder-profile:before{
+ content:"";position:absolute;top:-100%;left:-65%;
+ width:45%;height:300%;transform:rotate(25deg);
+ background:linear-gradient(90deg,transparent,#fff7d580,transparent);
+ animation:goldShine 4s linear infinite;pointer-events:none;
+}
+
+@keyframes goldShine{
+ 0%{left:-65%}
+ 100%{left:150%}
+}
+
+.founder-result .avatar{
+ border:2px solid #e5bd65;background:#3b2b0d;
+ color:#ffe3a0;box-shadow:0 0 15px #d9ad4c50;
+}
+.founder-result .user-info h3{color:#ffe0a0}
+.founder-result .user-info p{color:#d0b879}
+
+.founder-tag{
+ display:inline-block;color:#ffe2a0;border:1px solid #c49a43;
+ border-radius:20px;padding:4px 8px;font-size:9px;
+ letter-spacing:1px;margin-bottom:6px;
+}
+
+.founder-result .send{
+ background:linear-gradient(100deg,#a77a25,#f1d58c);
+ color:#211604;border:0;
+}
+
+/* PUBLIC PROFILE */
+
+.profile-page{
+ position:fixed;inset:0;background:#080808;z-index:3;
+ padding:20px 16px;overflow-y:auto;display:none;
+}
+.profile-page.show{display:block}
+
+.back{
+ background:#202020;color:white;border:0;
+ border-radius:9px;padding:10px 15px;
+ margin-bottom:25px;cursor:pointer;
+}
+
+.profile-header{
+ position:relative;text-align:center;
+ margin-bottom:25px;padding:25px 12px;border-radius:18px;
+}
+
+.big-avatar{
+ width:105px;height:105px;border-radius:50%;
+ margin:0 auto 14px;background:#302443;
+ border:2px solid #a276ff;
+ display:flex;align-items:center;justify-content:center;
+ color:#d4baff;font-size:38px;overflow:hidden;
+ cursor:pointer;
+}
+
+.profile-header h2{margin-bottom:7px}
+.profile-header p{color:#aaa;font-size:14px}
+
+.details{
+ background:#171717;border:1px solid #292929;
+ border-radius:13px;padding:17px;position:relative;
+}
+
+.detail{margin-bottom:17px}
+.detail:last-child{margin-bottom:0}
+.detail label{display:block;color:#999;font-size:12px;margin-bottom:6px}
+.detail p{font-size:15px;overflow-wrap:anywhere}
+
+.founder-profile{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,#211a0b,#151515,#30230e);
+ border:1px solid #d9ad4c;box-shadow:0 0 25px #d9ad4c22;
+}
+
+.founder-profile .big-avatar{
+ border:3px solid #e5bd65;background-color:#3b2b0d;
+ color:#ffe3a0;box-shadow:0 0 25px #d9ad4c55;
+}
+
+.founder-profile h2{color:#ffe1a0}
+.founder-profile .profile-header p{color:#e2c887}
+
+.owner-badge{
+ display:inline-block;margin:10px 0 0;padding:7px 13px;
+ border:1px solid #d9ad4c;border-radius:20px;
+ color:#ffe3a0;font-size:11px;letter-spacing:1px;
+}
+
+.founder-description{
+ position:relative;z-index:1;text-align:center;padding:17px;
+ margin-bottom:18px;border:1px solid #9e7a34;
+ background:#211a0b;border-radius:13px;
+}
+
+.founder-description h3{color:#f4d58c;font-size:17px;margin-bottom:9px}
+.founder-description p{color:#d4c095;font-size:13px;line-height:1.7}
+
+.founder-profile .details{background:#1c180f;border-color:#8e6d30}
+.founder-profile .detail{border-bottom:1px solid #49391d;padding-bottom:12px}
+.founder-profile .detail:last-child{border-bottom:0;padding-bottom:0}
+.founder-profile .detail label{color:#c2a45f}
+.founder-profile .detail p{color:#ffe5ae}
+
+.premium-label{
+ color:#ffe2a0;font-size:12px;text-align:center;
+ margin-top:15px;letter-spacing:1px;
+}
+
+.large-view{
+ display:none;position:fixed;inset:0;background:#000e;
+ z-index:5;align-items:center;justify-content:center;padding:20px;
+}
+.large-view.show{display:flex}
+.large-view img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:12px}
+.close-image{
+ position:absolute;right:20px;top:25px;border:0;
+ background:#333;color:white;border-radius:50%;
+ padding:12px;cursor:pointer;
+}
+
+/* GOLDEN FOUNDER DETAILS */
+
+.profile-page.founder-mode .details{
+ background:linear-gradient(145deg,#211a0b,#17140d,#30230e);
+ border:1px solid #d9ad4c;box-shadow:0 0 20px #d9ad4c25;
+ position:relative;overflow:hidden;
+}
+
+.profile-page.founder-mode .detail{
+ border-bottom:1px solid #49391d;padding-bottom:13px;
+ position:relative;z-index:1;
+}
+.profile-page.founder-mode .detail:last-child{border-bottom:0;padding-bottom:0}
+.profile-page.founder-mode .detail label{color:#d9b968}
+.profile-page.founder-mode .detail p{color:#ffe5ae}
+
+.profile-page.founder-mode .details::before{
+ content:"";position:absolute;top:-100%;left:-65%;
+ width:45%;height:300%;transform:rotate(25deg);
+ background:linear-gradient(90deg,transparent,#fff7d580,transparent);
+ animation:goldShine 4s linear infinite;
+ pointer-events:none;z-index:0;
+}
+
+@media(prefers-reduced-motion:reduce){
+ .founder-result:before,.founder-profile:before,
+ .profile-page.founder-mode .details::before{animation:none}
+}
+</style>
+</head>
+
+<body>
+
+<h2>Add Friends</h2>
+<p class="subtitle">Find people using their username or Unique ID.</p>
+
+<div class="search-box">
+ <input id="searchInput" placeholder="Username or Unique ID">
+ <button class="search-button" id="searchButton">Search</button>
+</div>
+
+<div class="section-title">SEARCH RESULTS</div>
+
+<div id="results">
+ <div class="empty">
+  <div style="font-size:32px;margin-bottom:12px">⌕</div>
+  Search for someone to find their profile.
+ </div>
+</div>
+
+<div class="profile-page" id="profilePage">
+ <button class="back" id="backButton">← Back</button>
+
+ <div class="profile-header" id="profileHeader">
+  <div class="big-avatar" id="profileAvatar">?</div>
+  <h2 id="profileUsername">Username</h2>
+  <p id="profileBio">Bio</p>
+  <div id="ownerBadge"></div>
+ </div>
+
+ <div id="founderDescription"></div>
+
+ <div class="details">
+  <div class="detail">
+   <label>USERNAME</label>
+   <p id="detailUsername"></p>
+  </div>
+  <div class="detail">
+   <label>UNIQUE ID</label>
+   <p id="detailUniqueId"></p>
+  </div>
+  <div class="detail">
+   <label>BIO</label>
+   <p id="detailBio"></p>
+  </div>
+ </div>
+
+ <div id="premiumLabel"></div>
+</div>
+
+<div class="large-view" id="largeView">
+ <button class="close-image" id="closeImage">✕</button>
+ <img id="largeImage" alt="Profile picture">
+</div>
+
+<script type="module">
+
+import {auth,db} from "./firebase-config.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ doc,getDoc,collection,query,where,getDocs,
+ addDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+let currentUser=null;
+let selectedUser=null;
+let searchRun=0;
+
+const FOUNDER_UID="hUHlMacRdVbRSaUaxP99zoEY2mn2";
+const $=id=>document.getElementById(id);
+
+onAuthStateChanged(auth,user=>{
+ if(!user){
+  location.href="index.html";
+  return;
+ }
+ currentUser=user;
+});
+
+$("searchButton").addEventListener("click",searchUser);
+
+$("searchInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter")searchUser();
+});
+
+$("backButton").addEventListener("click",closeProfile);
+$("closeImage").addEventListener("click",closeLargePicture);
+
+$("largeView").addEventListener("click",event=>{
+ if(event.target===$("largeView"))closeLargePicture();
+});
+
+
+/* AVATAR HELPERS */
+
+function showInitialAvatar(element,username){
+ element.replaceChildren();
+ element.textContent=(username||"?").charAt(0).toUpperCase()||"?";
+}
+
+function showSelectedAvatar(element,user){
+ const avatarId=String(user.avatarId||"");
+ const match=/^cs_avatar_(0[1-9]|[12][0-9]|3[0-6])$/.exec(avatarId);
+
+ if(!match){
+  showInitialAvatar(element,user.username);
+  return;
+ }
+
+ const img=document.createElement("img");
+ img.src="./avatar-"+match[1]+".jpg";
+ img.alt=user.avatarName||"Selected avatar";
+
+ img.onerror=()=>{
+  showInitialAvatar(element,user.username);
+ };
+
+ element.replaceChildren(img);
+}
+
+function showUserAvatar(element,user){
+ const photoURL=user.photoURL;
+
+ if(photoURL){
+  const img=document.createElement("img");
+  img.src=photoURL;
+  img.alt="Profile picture";
+
+  img.onerror=()=>{
+   showSelectedAvatar(element,user);
+  };
+
+  element.replaceChildren(img);
+ }else{
+  showSelectedAvatar(element,user);
+ }
+}
+
+
+/* SEARCH */
+
+async function searchUser(){
+
+ const run=++searchRun;
+ const value=$("searchInput").value.trim();
+
+ if(!currentUser){
+  showMessage("Please wait. Checking your account...");
+  return;
+ }
+
+ if(!value){
+  showMessage("Enter a username or Unique ID.");
+  return;
+ }
+
+ if(value.includes("@")){
+  showMessage("Please search using username or Unique ID.");
+  return;
+ }
+
+ showMessage("Searching...");
+
+ try{
+
+  let userUid=null;
+  const isUniqueId=/^CS-\d{8}$/i.test(value);
+
+  if(value.toUpperCase().startsWith("CS-")&&!isUniqueId){
+   showMessage("Enter a valid ID, such as CS-00000001.");
+   return;
+  }
+
+  if(isUniqueId){
+
+   const id=value.toUpperCase();
+   const idSnapshot=await getDoc(doc(db,"uniqueIds",id));
+
+   if(idSnapshot.exists()){
+    userUid=idSnapshot.data().uid||null;
+   }
+
+   if(!userUid){
+    const userQuery=query(
+     collection(db,"users"),
+     where("uniqueId","==",id)
+    );
+
+    const userResults=await getDocs(userQuery);
+
+    if(!userResults.empty){
+     userUid=userResults.docs[0].id;
+    }
+   }
+
+  }else{
+
+   const username=value.replace(/^@/,"").toLowerCase();
+
+   const usernameSnapshot=await getDoc(
+    doc(db,"usernames",username)
+   );
+
+   if(usernameSnapshot.exists()){
+    userUid=usernameSnapshot.data().uid||null;
+   }
+
+   if(!userUid){
+    const userQuery=query(
+     collection(db,"users"),
+     where("username","==",username)
+    );
+
+    const userResults=await getDocs(userQuery);
+
+    if(!userResults.empty){
+     userUid=userResults.docs[0].id;
+    }
+   }
+  }
+
+  if(run!==searchRun)return;
+
+  if(!userUid){
+   showMessage("No user found. Check the username or Unique ID.");
+   return;
+  }
+
+  if(userUid===currentUser.uid){
+   showMessage("This is your own account.");
+   return;
+  }
+
+  const userSnapshot=await getDoc(doc(db,"users",userUid));
+
+  if(run!==searchRun)return;
+
+  if(!userSnapshot.exists()){
+   showMessage("User profile could not be found.");
+   return;
+  }
+
+  const data=userSnapshot.data();
+
+  // Founder is identified by the fixed UID only.
+  const isFounder=userUid===FOUNDER_UID;
+
+  selectedUser={
+   uid:userUid,
+   ...data,
+   isFounder
+  };
+
+  displayResult(selectedUser);
+
+ }catch(error){
+
+  console.error("Search error:",error);
+
+  if(error.code==="permission-denied"){
+   showMessage("Permission denied. Please check Firestore rules and Firebase project configuration.");
+  }else{
+   showMessage("Search failed: "+error.message);
+  }
+ }
+}
+
+
+/* SEARCH RESULT */
+
+function displayResult(user){
+
+ $("results").innerHTML="";
+
+ const card=document.createElement("div");
+ card.className="result";
+
+ if(user.isFounder){
+  card.classList.add("founder-result");
+ }
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+
+ showUserAvatar(avatar,user);
+
+ const info=document.createElement("div");
+ info.className="user-info";
+
+ const name=document.createElement("h3");
+ name.textContent=user.username||"Unknown user";
+
+ const id=document.createElement("p");
+ id.textContent="ID: "+(user.uniqueId||"Unavailable");
+
+ if(user.isFounder){
+  const tag=document.createElement("div");
+  tag.className="founder-tag";
+  tag.textContent="👑 OFFICIAL FOUNDER";
+  info.appendChild(tag);
+ }
+
+ info.append(name,id);
+
+ const send=document.createElement("button");
+ send.className="send";
+ send.textContent="Add";
+
+ avatar.addEventListener("click",()=>openProfile(user));
+ info.addEventListener("click",()=>openProfile(user));
+
+ send.addEventListener("click",()=>sendFriendRequest(user,send));
+
+ card.append(avatar,info,send);
+ $("results").appendChild(card);
+}
+
+
+/* PUBLIC PROFILE */
+
+function openProfile(user){
+
+ selectedUser=user;
+
+ $("profilePage").classList.toggle(
+  "founder-mode",
+  user.isFounder===true
+ );
+
+ const header=$("profileHeader");
+ const avatar=$("profileAvatar");
+
+ header.classList.toggle("founder-profile",user.isFounder===true);
+
+ showUserAvatar(avatar,user);
+
+ $("profileUsername").textContent=user.username||"Unknown user";
+ $("profileBio").textContent=user.bio||"No bio added.";
+
+ $("detailUsername").textContent=user.username||"Unavailable";
+ $("detailUniqueId").textContent=user.uniqueId||"Unavailable";
+ $("detailBio").textContent=user.bio||"No bio added.";
+
+ if(user.isFounder){
+
+  $("ownerBadge").innerHTML=
+   '<span class="owner-badge">👑 OFFICIAL ADMIN & FOUNDER</span>';
+
+  $("founderDescription").className="founder-description";
+
+  $("founderDescription").innerHTML=
+   '<h3>👑 ChatSecurely Founder</h3>'+
+   '<p>Official Owner and Founder of ChatSecurely.'+
+   '<br>Responsible for building and managing the platform.'+
+   '<br>Official account with lifetime Premium membership.</p>';
+
+  $("premiumLabel").className="premium-label";
+  $("premiumLabel").textContent="✦ LIFETIME PREMIUM · OFFICIAL OWNER ✦";
+
+ }else{
+
+  $("ownerBadge").innerHTML="";
+  $("founderDescription").className="";
+  $("founderDescription").innerHTML="";
+  $("premiumLabel").className="";
+  $("premiumLabel").textContent="";
+ }
+
+ $("profilePage").classList.add("show");
+}
+
+function closeProfile(){
+ $("profilePage").classList.remove("show");
+}
+
+
+/* IMAGE VIEWER */
+
+$("profileAvatar").addEventListener("click",()=>{
+
+ if(!selectedUser)return;
+
+ const img=$("profileAvatar").querySelector("img");
+
+ if(!img){
+  alert("No profile picture is available.");
+  return;
+ }
+
+ $("largeImage").src=img.src;
+ $("largeView").classList.add("show");
+});
+
+function closeLargePicture(){
+ $("largeView").classList.remove("show");
+ $("largeImage").src="";
+}
+
+
+/* FRIEND REQUEST */
+
+async function sendFriendRequest(user,button){
+
+ if(!currentUser || user.uid===currentUser.uid)return;
+
+ button.disabled=true;
+ button.textContent="Sending...";
+
+ try{
+
+  const sentQuery=query(
+   collection(db,"friendRequests"),
+   where("fromUid","==",currentUser.uid),
+   where("toUid","==",user.uid),
+   where("status","==","pending")
+  );
+
+  const receivedQuery=query(
+   collection(db,"friendRequests"),
+   where("fromUid","==",user.uid),
+   where("toUid","==",currentUser.uid),
+   where("status","==","pending")
+  );
+
+  const [sent,received]=await Promise.all([
+   getDocs(sentQuery),
+   getDocs(receivedQuery)
+  ]);
+
+  if(!sent.empty){
+   button.textContent="Already Sent";
+   return;
+  }
+
+  if(!received.empty){
+   button.textContent="Request Received";
+   alert("This user has already sent you a request. Check your Request Box.");
+   return;
+  }
+
+  await addDoc(collection(db,"friendRequests"),{
+   fromUid:currentUser.uid,
+   toUid:user.uid,
+   status:"pending",
+   createdAt:serverTimestamp()
+  });
+
+  button.textContent="Request Sent";
+  alert("Friend request sent successfully!");
+
+ }catch(error){
+
+  console.error("Friend request error:",error);
+
+  button.disabled=false;
+  button.textContent="Add";
+
+  alert("Unable to send request: "+error.message);
+ }
+}
+
+
+/* MESSAGE */
+
+function showMessage(message){
+
+ $("results").innerHTML="";
+
+ const div=document.createElement("div");
+ div.className="empty";
+ div.textContent=message;
+
+ $("results").appendChild(div);
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1023 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Profile</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif;padding:20px 16px 40px}
+h2{font-size:25px;margin-bottom:20px}
+.profile-top{text-align:center;padding:15px 0 25px;position:relative}
+.avatar-wrapper{width:108px;height:108px;margin:0 auto 14px;position:relative}
+.avatar{width:108px;height:108px;margin:0;border-radius:50%;background:#302443;border:2px solid #a276ff;display:flex;align-items:center;justify-content:center;color:#d4baff;font-size:38px;font-weight:bold;overflow:hidden;cursor:pointer;box-shadow:0 0 25px #a276ff30}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-plus{position:absolute;right:-3px;bottom:0;width:29px;height:29px;border-radius:50%;background:#a276ff;color:white;border:2px solid #080808;font-size:22px;line-height:20px;cursor:pointer}
+.username{font-size:22px;font-weight:bold;margin-bottom:7px}
+.bio{color:#aaa;font-size:13px;line-height:1.5;margin:0 auto 15px;max-width:280px}
+.edit,.avatar-open{background:#29213c;color:#d4baff;border:1px solid #65469b;border-radius:9px;padding:11px 20px;cursor:pointer}
+.avatar-open{margin-top:10px}
+.owner-label{display:none;width:max-content;margin:0 auto 12px;padding:7px 13px;border:1px solid #d6ae57;border-radius:30px;color:#f5d98b;background:#6c4c1825;font-size:10px;font-weight:bold;letter-spacing:1.5px}
+.owner-id{display:none;color:#e7c875;font-size:12px;margin:0 auto 13px;letter-spacing:1px}
+body.owner-mode{background:radial-gradient(ellipse at top,#30230d 0%,#080808 48%)}
+.owner-mode h2{color:#e9c66e}
+.owner-mode .owner-label,.owner-mode .owner-id{display:block}
+.owner-mode .avatar{border:3px solid #e9bd54;box-shadow:0 0 18px #d6a84b80,0 0 42px #d6a84b35}
+.owner-mode .avatar-plus{background:linear-gradient(135deg,#b58a42,#f5d98b);color:#211707;border-color:#e9bd54}
+.owner-mode .username{color:#f5d98b;text-shadow:0 0 15px #d6a84b55}
+.owner-mode .bio{color:#d8c69d}
+.owner-mode .edit,.owner-mode .avatar-open{background:linear-gradient(120deg,#604316,#d7ad50,#78531b);color:#171006;border:1px solid #f5d98b;font-weight:bold}
+.premium-card{position:relative;overflow:hidden;border-radius:18px;padding:20px;margin:5px 0 25px;background:linear-gradient(135deg,#251b36,#17120e,#382814);border:1px solid #bd984d;box-shadow:0 5px 25px #bd984d18}
+.premium-card:before{content:"";position:absolute;top:-100%;left:-70%;width:45%;height:300%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff30,transparent);animation:shine 4s infinite;pointer-events:none}
+@keyframes shine{0%{left:-70%}65%,100%{left:150%}}
+.owner-mode .premium-card{background:linear-gradient(125deg,#211707,#503915,#171006,#493414);border:1px solid #e6bd5c;box-shadow:0 5px 28px #d6a84b25}
+.premium-content{position:relative;z-index:1}
+.premium-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.premium-title{color:#f5d68b;font-size:19px;font-weight:bold}
+.premium-badge{border:1px solid #d9b76d;color:#f5d68b;border-radius:20px;padding:6px 10px;font-size:10px;letter-spacing:1px}
+.crown{font-size:30px;margin-bottom:8px}
+.premium-description{color:#d5c6a9;font-size:13px;line-height:1.6;margin-bottom:17px}
+.premium-button{width:100%;padding:13px;background:linear-gradient(90deg,#b58a42,#f1d38b);color:#201605;border:0;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer}
+.premium-status{color:#e9d5a8;font-size:12px;margin-top:12px;text-align:center}
+.section-title{color:#a276ff;font-size:12px;margin:23px 4px 11px;letter-spacing:1px}
+.owner-mode .section-title{color:#e4bd66}
+.details{background:#171717;border:1px solid #303030;border-radius:13px;padding:16px}
+.owner-mode .details,.owner-mode .option{border-color:#745722}
+.detail{margin-bottom:17px}
+.detail:last-child{margin-bottom:0}
+.detail label{display:block;color:#888;font-size:11px;margin-bottom:6px}
+.detail p{font-size:14px;overflow-wrap:anywhere}
+.owner-mode .detail{position:relative;overflow:hidden;padding:12px;border:1px solid #8c6b2d;border-radius:10px;background:linear-gradient(110deg,#17140e 0%,#29200f 35%,#493619 50%,#21190d 65%,#17140e 100%);background-size:250% 100%;animation:founderInfoShine 4s ease-in-out infinite}
+@keyframes founderInfoShine{0%{background-position:100% 50%;box-shadow:0 0 4px #d6a84b15}50%{background-position:0% 50%;box-shadow:0 0 15px #e9bd5440}100%{background-position:100% 50%;box-shadow:0 0 4px #d6a84b15}}
+.owner-mode .detail label{color:#e9c66e}
+.owner-mode .detail p{color:#fff0c4;text-shadow:0 0 8px #e9bd5440}
+.option{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 14px;margin-bottom:9px;background:#171717;color:white;border:1px solid #292929;border-radius:11px;text-align:left;font-size:14px;cursor:pointer}
+.option span:last-child{color:#999;font-size:19px}
+.owner-mode .option{background:#17140e}
+.owner-mode .admin-option{border-color:#b58a42;color:#f0d17b;background:linear-gradient(110deg,#211707,#17140e)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.modal{display:none;position:fixed;inset:0;z-index:50;background:#000d;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.panel{width:100%;max-width:440px;background:#100d18;border:1px solid #7045a9;border-radius:18px;padding:18px;max-height:90vh;overflow:auto;box-shadow:0 0 30px #8e4dff30}
+.panel h3{margin-bottom:16px}
+.panel input,.panel textarea{width:100%;padding:13px;margin-bottom:11px;background:#080808;border:1px solid #444;border-radius:9px;color:white;font-size:14px;outline:none}
+.panel textarea{height:90px;resize:vertical}
+.action{width:100%;padding:13px;border:0;border-radius:9px;background:#853cff;color:white;font-weight:bold;margin-top:5px;cursor:pointer}
+.cancel{width:100%;padding:12px;border:0;border-radius:9px;background:#303030;color:white;margin-top:9px;cursor:pointer}
+.status{text-align:center;color:#aaa;font-size:13px;margin:12px 0;line-height:1.5}
+.info-text{color:#ccc;font-size:14px;line-height:1.7;white-space:pre-line}
+.avatar-heading{font-size:22px;font-weight:bold;margin-bottom:6px;text-align:center}
+.avatar-subtitle{color:#bca8df;font-size:12px;line-height:1.5;margin-bottom:15px;text-align:center}
+.avatar-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;margin-bottom:10px}
+.avatar-tab{flex-shrink:0;padding:9px 13px;background:#1b1727;color:#ccc;border:1px solid #40345c;border-radius:20px;font-size:11px;cursor:pointer}
+.avatar-tab.active{background:#7130dc;color:#fff;border-color:#bd8cff;box-shadow:0 0 12px #853cff70}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.avatar-choice{min-width:0;background:#100d18;border:2px solid #393044;border-radius:12px;padding:5px;color:white;cursor:pointer;position:relative}
+.avatar-choice.selected{border-color:#a276ff;background:#26163b;box-shadow:0 0 13px #853cff90}
+.avatar-choice img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px}
+.avatar-choice span{display:block;font-size:10px;color:#ddd;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar-choice.selected:after{content:"✓";position:absolute;right:8px;top:8px;background:#8b43ff;color:#fff;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;font-weight:bold}
+.avatar-save-note{font-size:12px;color:#bca8df;line-height:1.5;margin-top:13px}
+.picture-view{display:none;position:fixed;inset:0;z-index:60;background:#000e;align-items:center;justify-content:center;padding:20px}
+.picture-view.show{display:flex}
+.picture-view img{width:min(85vw,360px);max-height:75vh;object-fit:contain;border-radius:15px}
+.close{position:absolute;right:20px;top:25px;background:#333;color:white;border:0;border-radius:50%;padding:12px}
+@media(max-width:360px){.avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:14px}}
+.delete-account-option{background:#1b1010;border:1px solid #713333;color:#ff7777}
+.delete-account-option span:last-child{color:#ff7777}
+</style>
+</head>
+<body>
+
+<h2>My Profile</h2>
+
+<div class="profile-top">
+ <div class="avatar-wrapper">
+  <div class="avatar" id="avatar" onclick="viewPicture()">?</div>
+  <button class="avatar-plus" onclick="openAvatarPicker()" aria-label="Choose avatar">+</button>
+ </div>
+ <div class="owner-label">♛ OFFICIAL CHATSECURELY OWNER</div>
+ <div class="username" id="username">Loading profile...</div>
+ <div class="owner-id" id="ownerId"></div>
+ <div class="bio" id="bio">Loading...</div>
+ <button class="edit" onclick="openEdit()">Edit Profile</button><br>
+ <button class="avatar-open" onclick="openAvatarPicker()">Choose Avatar</button>
+</div>
+
+<div class="premium-card">
+ <div class="premium-content">
+  <div class="premium-top">
+   <div class="premium-title" id="premiumTitle">Premium Membership</div>
+   <div class="premium-badge" id="premiumBadge">VIP</div>
+  </div>
+  <div class="crown">👑</div>
+  <div class="premium-description" id="premiumDescription">Premium features will be added in the next update. Stay tuned!</div>
+  <button class="premium-button" id="premiumButton" onclick="showPremiumInfo()">Coming in Next Update</button>
+  <div class="premium-status" id="premiumStatus">Standard Membership</div>
+ </div>
+</div>
+
+<div class="section-title">ACCOUNT INFORMATION</div>
+<div class="details">
+ <div class="detail"><label>USERNAME</label><p id="detailUsername">Loading...</p></div>
+ <div class="detail"><label>UNIQUE ID</label><p id="uniqueId">Loading...</p></div>
+ <div class="detail"><label>EMAIL ADDRESS</label><p id="email">Loading...</p></div>
+ <div class="detail" id="phoneDetail" style="display:none"><label>PHONE NUMBER</label><p id="phone"></p></div>
+ <div class="detail"><label>BIO</label><p id="detailBio">Loading...</p></div>
+</div>
+
+<div class="section-title">ACCOUNT</div>
+<button class="option" onclick="openRequests()"><span>Request Box</span><span>›</span></button>
+<button class="option" onclick="location.href='add-friends.html'"><span>Add Friends</span><span>›</span></button>
+<button class="option" onclick="openShortcut('starred-chats.html')"><span>★ Starred Chats</span><span>›</span></button>
+<button class="option" onclick="openShortcut('starred-people.html')"><span>★ Starred People</span><span>›</span></button>
+
+<button class="option admin-option" id="adminAccountButton" style="display:none" onclick="openAdminDashboard()">
+ <span>♛ Admin Account</span><span>›</span>
+</button>
+
+<div class="section-title">INFORMATION</div>
+<button class="option" onclick="showInfo('about')"><span>About Us</span><span>›</span></button>
+<button class="option" onclick="showInfo('terms')"><span>Terms & Conditions</span><span>›</span></button>
+<button class="option" onclick="showInfo('privacy')"><span>Privacy Policy</span><span>›</span></button>
+<button class="option" onclick="showInfo('rules')"><span>Rules & Policy</span><span>›</span></button>
+
+<div class="section-title">ACCOUNT ACTIONS</div>
+<button class="option" onclick="logout()"><span>Log Out</span><span>›</span></button>
+<button class="option delete-account-option" onclick="openDeleteAccount()"><span>Delete Account</span><span>›</span></button>
+<div class="status" id="pageStatus">Connecting to your account...</div>
+
+<div class="modal" id="editModal">
+ <div class="panel">
+  <h3>Edit Profile</h3>
+  <label>Username (cannot be changed here)</label>
+  <input id="editUsername" readonly>
+  <label>Bio</label>
+  <textarea id="editBio" maxlength="150" placeholder="Write your bio"></textarea>
+  <label>Phone number (optional)</label>
+  <input id="editPhone" type="tel" placeholder="Phone number">
+  <button class="action" id="saveButton" onclick="saveProfile()">Save Changes</button>
+  <button class="cancel" onclick="closeEdit()">Cancel</button>
+ </div>
+</div>
+
+<div class="modal" id="avatarModal">
+ <div class="panel">
+  <div class="avatar-heading">🎨 Choose Your Avatar</div>
+  <div class="avatar-subtitle">Select your favourite character from the available anime portraits.</div>
+  <div class="avatar-tabs" id="avatarTabs">
+   <button class="avatar-tab active" onclick="filterAvatars('all',this)">All 36</button>
+   <button class="avatar-tab" onclick="filterAvatars('boys',this)">Boys</button>
+   <button class="avatar-tab" onclick="filterAvatars('girls',this)">Girls</button>
+  </div>
+  <div class="avatar-grid" id="avatarGrid"></div>
+  <div class="avatar-save-note" id="avatarSaveNote">Choose a character, then save it to your profile.</div>
+  <button class="action" id="saveAvatarButton" onclick="saveAvatar()">Save Selected Avatar</button>
+  <button class="cancel" onclick="closeAvatarPicker()">Cancel</button>
+ </div>
+</div>
+
+<div class="modal" id="infoModal">
+ <div class="panel">
+  <h3 id="infoTitle">Information</h3>
+  <p class="info-text" id="infoContent"></p>
+  <button class="cancel" onclick="closeInfo()">Close</button>
+ </div>
+</div>
+
+<div class="modal" id="premiumModal">
+ <div class="panel">
+  <h3>👑 Premium Membership</h3>
+  <p class="info-text">Premium features will be added in the next update. Stay tuned!.....</p>
+  <button class="cancel" onclick="closePremiumInfo()">Close</button>
+ </div>
+</div>
+
+<div class="picture-view" id="pictureView">
+ <button class="close" onclick="closePicture()">✕</button>
+ <img id="largePicture" alt="Profile picture">
+</div>
+
+<div class="modal" id="deleteAccountModal">
+ <div class="panel">
+  <h3 style="color:#ff7777">Delete Account?</h3>
+  <p class="info-text">
+   Please confirm that you want to permanently delete your ChatSecurely account.
+   You will lose access to your account and its associated profile.
+   This action cannot be undone.
+   Enter your password and confirm below to continue.
+  </p>
+  <input type="password" id="deletePassword" placeholder="Enter your account password" autocomplete="current-password">
+  <label style="display:flex;gap:9px;align-items:center;margin:10px 0;color:#ccc;font-size:13px">
+   <input type="checkbox" id="deleteConfirm" style="width:auto;margin:0">
+   I understand that this action is permanent.
+  </label>
+  <button class="action" id="deleteAccountButton" style="background:#b52d38" onclick="confirmDeleteAccount()">Permanently Delete Account</button>
+  <button class="cancel" onclick="closeDeleteAccount()">Cancel</button>
+  <p class="status" id="deleteStatus"></p>
+ </div>
+</div>
+
+
+<script type="module">
+import {auth,db} from "./firebase-config.js";
+
+import {
+ onAuthStateChanged,
+ signOut,
+ deleteUser,
+ reauthenticateWithCredential,
+ EmailAuthProvider
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ doc,
+ getDoc,
+ updateDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const FOUNDER_UID="hUHlMacRdVbRSaUaxP99zoEY2mn2";
+
+let currentUser=null;
+let isOwnerAdmin=false;
+let selectedAvatarId=null;
+
+const $=id=>document.getElementById(id);
+
+/* AVATAR COLLECTION */
+
+const avatarNames=[
+'Gojo Saturo','Gojo Saturo','Gojo Saturo','Gojo Saturo',
+'Mikasa','Mikasa','Mikasa',
+'Yoichi Isagi','Tanjiro','Bachira Meguru',
+'Mikasa','Mikasa','Obito',
+'Kaoruko Waguri','Nezuko kamado','Anya Forger',
+'Itachi Uchiha','Kira','Light Yagami',
+'Gojo Saturo','Light Yagami or Ryuk','Tanjiro','Madara Uchiha',
+'Levi Ackerman','Akaza','Tanjiro',
+'Mikasa','Luffy','Luffy','Eren Yeager',
+'Black Goku','Goku','Nami','Saitama',
+'Rin Itoshi','Monkey D. Luffy - Moonlight'
+];
+
+const girlIds=new Set([4,11,25,26,27,28]);
+
+const avatarCatalog=avatarNames.map((name,i)=>({
+ id:'cs_avatar_'+String(i+1).padStart(2,'0'),
+ name,
+ gender:girlIds.has(i+1)?'girls':'boys',
+ image:'./avatar-'+String(i+1).padStart(2,'0')+'.jpg'
+}));
+
+let profileData={
+ username:'',
+ uniqueId:'',
+ email:'',
+ phone:'',
+ bio:'',
+ photoURL:'',
+ avatarId:null
+};
+
+function setStatus(msg){
+ $('pageStatus').textContent=msg;
+}
+
+function getSelectedAvatar(){
+ return avatarCatalog.find(a=>a.id===profileData.avatarId);
+}
+
+/* DISPLAY PROFILE */
+
+function displayProfile(){
+
+ $('username').textContent=profileData.username||'Your Username';
+ $('detailUsername').textContent=profileData.username||'Not available';
+ $('uniqueId').textContent=profileData.uniqueId||'Not available';
+ $('email').textContent=profileData.email||'Not available';
+ $('bio').textContent=profileData.bio||'Your bio will appear here.';
+ $('detailBio').textContent=profileData.bio||'No bio added';
+
+ if(profileData.phone){
+  $('phoneDetail').style.display='block';
+  $('phone').textContent=profileData.phone;
+ }else{
+  $('phoneDetail').style.display='none';
+ }
+
+ const avatar=$('avatar');
+ const selected=getSelectedAvatar();
+
+ avatar.innerHTML='';
+
+ const src=selected?selected.image:profileData.photoURL;
+
+ if(src){
+  const img=document.createElement('img');
+  img.src=src;
+  img.alt=selected?selected.name:'Profile picture';
+
+  img.onerror=()=>{
+   avatar.textContent=(profileData.username.charAt(0)||'?').toUpperCase();
+  };
+
+  avatar.appendChild(img);
+ }else{
+  avatar.textContent=(profileData.username.charAt(0)||'?').toUpperCase();
+ }
+
+}
+
+/* FOUNDER DESIGN */
+
+function applyOwnerAppearance(){
+
+ if(!isOwnerAdmin)return;
+
+ document.body.classList.add('owner-mode');
+
+ $('ownerId').textContent=
+  'CS ID: '+(profileData.uniqueId||'Not available');
+
+ $('premiumTitle').textContent='Lifetime Premium';
+ $('premiumBadge').textContent='LIFETIME';
+
+ $('premiumDescription').textContent=
+  'Official ChatSecurely Owner membership. '+
+  'Your account is marked for lifetime Premium access.';
+
+ $('premiumButton').style.display='none';
+
+ $('premiumStatus').textContent=
+  'Lifetime Premium • Official Owner';
+
+}
+
+/* LOAD PROFILE */
+
+async function loadProfile(user){
+
+ currentUser=user;
+
+ try{
+
+  const [pub,priv]=await Promise.all([
+   getDoc(doc(db,'users',user.uid)),
+   getDoc(doc(db,'privateUsers',user.uid))
+  ]);
+
+  if(!pub.exists()){
+   setStatus('Your public profile document was not found.');
+   return;
+  }
+
+  const p=pub.data();
+  const q=priv.exists()?priv.data():{};
+
+  isOwnerAdmin=user.uid===FOUNDER_UID;
+
+  $('adminAccountButton').style.display=
+   isOwnerAdmin?'flex':'none';
+
+  profileData={
+   username:p.username||'',
+   uniqueId:p.uniqueId||'',
+   bio:p.bio||'',
+   photoURL:p.photoURL||'',
+   avatarId:p.avatarId||null,
+   email:q.email||user.email||'',
+   phone:q.phone||''
+  };
+
+  displayProfile();
+  applyOwnerAppearance();
+
+  setStatus('Profile connected successfully.');
+
+ }catch(e){
+
+  console.error('Profile loading error:',e);
+  setStatus('Could not load profile: '+e.message);
+
+ }
+
+}
+
+/* AUTH CHECK */
+
+onAuthStateChanged(auth,async user=>{
+
+ if(user){
+  await loadProfile(user);
+ }else{
+  window.top.location.replace('index.html');
+ }
+
+});
+
+/* ADMIN DASHBOARD */
+
+function openAdminDashboard(){
+
+ if(!currentUser||currentUser.uid!==FOUNDER_UID){
+  alert('Access denied.');
+  return;
+ }
+
+ window.location.href='admin.html';
+
+}
+
+/* EDIT PROFILE */
+
+function openEdit(){
+
+ $('editUsername').value=profileData.username;
+ $('editBio').value=profileData.bio;
+ $('editPhone').value=profileData.phone;
+
+ $('editModal').classList.add('show');
+
+}
+
+function closeEdit(){
+ $('editModal').classList.remove('show');
+}
+
+async function saveProfile(){
+
+ if(!currentUser){
+  alert('Please log in again.');
+  return;
+ }
+
+ const bio=$('editBio').value.trim();
+ const phone=$('editPhone').value.trim();
+ const btn=$('saveButton');
+
+ btn.disabled=true;
+ btn.textContent='Saving...';
+
+ try{
+
+  await updateDoc(
+   doc(db,'users',currentUser.uid),
+   {bio}
+  );
+
+  await updateDoc(
+   doc(db,'privateUsers',currentUser.uid),
+   {phone}
+  );
+
+  profileData.bio=bio;
+  profileData.phone=phone;
+
+  displayProfile();
+  closeEdit();
+
+  alert('Profile updated successfully!');
+
+ }catch(e){
+
+  console.error('Profile saving error:',e);
+  alert('Could not save profile: '+e.message);
+
+ }finally{
+
+  btn.disabled=false;
+  btn.textContent='Save Changes';
+
+ }
+
+}
+
+/* AVATAR PICKER */
+
+function openAvatarPicker(){
+
+ if(!currentUser){
+  alert('Please log in again.');
+  return;
+ }
+
+ selectedAvatarId=profileData.avatarId;
+
+ $('avatarModal').classList.add('show');
+
+ document.querySelectorAll('.avatar-tab').forEach((tab,index)=>{
+  tab.classList.toggle('active',index===0);
+ });
+
+ renderAvatars('all');
+
+}
+
+function closeAvatarPicker(){
+ $('avatarModal').classList.remove('show');
+}
+
+function filterAvatars(filter,button){
+
+ document.querySelectorAll('.avatar-tab').forEach(tab=>{
+  tab.classList.remove('active');
+ });
+
+ button.classList.add('active');
+
+ renderAvatars(filter);
+
+}
+
+function renderAvatars(filter){
+
+ const grid=$('avatarGrid');
+ grid.innerHTML='';
+
+ const filtered=avatarCatalog.filter(item=>{
+  return filter==='all'||item.gender===filter;
+ });
+
+ filtered.forEach(item=>{
+
+  const card=document.createElement('button');
+  card.type='button';
+  card.className='avatar-choice'+
+   (item.id===selectedAvatarId?' selected':'');
+
+  const img=document.createElement('img');
+  img.src=item.image;
+  img.alt=item.name;
+  img.loading='lazy';
+
+  const name=document.createElement('span');
+  name.textContent=item.name;
+
+  card.appendChild(img);
+  card.appendChild(name);
+
+  card.addEventListener('click',()=>{
+
+   selectedAvatarId=item.id;
+
+   document.querySelectorAll('.avatar-choice').forEach(choice=>{
+    choice.classList.remove('selected');
+   });
+
+   card.classList.add('selected');
+
+   $('avatarSaveNote').textContent=
+    item.name+' selected. Press Save Selected Avatar.';
+
+  });
+
+  grid.appendChild(card);
+
+ });
+
+ $('avatarSaveNote').textContent=
+  filtered.length+' avatars available. Select one and save it.';
+
+}
+
+
+/* SAVE AVATAR TO FIREBASE */
+
+async function saveAvatar(){
+
+ if(!currentUser||!selectedAvatarId){
+  alert('Please select an avatar first.');
+  return;
+ }
+
+ const btn=$('saveAvatarButton');
+
+ const item=avatarCatalog.find(a=>a.id===selectedAvatarId);
+
+ if(!item){
+  alert('Selected avatar was not found.');
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent='Saving...';
+
+ try{
+
+  await updateDoc(
+   doc(db,'users',currentUser.uid),
+   {
+    avatarId:selectedAvatarId,
+    avatarName:item.name
+   }
+  );
+
+  profileData.avatarId=selectedAvatarId;
+
+  displayProfile();
+  closeAvatarPicker();
+
+  alert('Your avatar selection has been saved!');
+
+ }catch(e){
+
+  console.error('Avatar saving error:',e);
+
+  alert(
+   'Could not save avatar. Check your Firestore rules: '+
+   e.message
+  );
+
+ }finally{
+
+  btn.disabled=false;
+  btn.textContent='Save Selected Avatar';
+
+ }
+
+}
+
+/* PROFILE PICTURE VIEW */
+
+function viewPicture(){
+
+ const selected=getSelectedAvatar();
+
+ const src=selected?selected.image:profileData.photoURL;
+
+ if(!src){
+  alert('No profile picture or avatar selected.');
+  return;
+ }
+
+ $('largePicture').src=src;
+ $('pictureView').classList.add('show');
+
+}
+
+function closePicture(){
+ $('pictureView').classList.remove('show');
+}
+
+/* NAVIGATION */
+
+function openRequests(){
+ window.location.href='requests.html';
+}
+
+function openShortcut(page){
+ window.location.href=page;
+}
+
+/* INVITE FRIENDS */
+
+async function inviteFriends(){
+
+ const data={
+  title:'ChatSecurely',
+  text:'Join me on ChatSecurely!',
+  url:window.location.origin
+ };
+
+ try{
+
+  if(navigator.share){
+
+   await navigator.share(data);
+
+  }else if(navigator.clipboard){
+
+   await navigator.clipboard.writeText(
+    data.text+' '+data.url
+   );
+
+   alert('Invite message copied!');
+
+  }else{
+
+   alert('Sharing is not supported.');
+
+  }
+
+ }catch(e){
+
+  if(e.name!=='AbortError'){
+   alert('Could not open sharing options.');
+  }
+
+ }
+
+}
+
+/* INFORMATION */
+
+const information={
+
+ about:{
+  title:'About ChatSecurely',
+  text:
+   'Welcome to ChatSecurely.\n\n'+
+   'ChatSecurely is a communication platform project '+
+   'designed to help people connect through private text '+
+   'conversations, stories and other social features.\n\n'+
+   'Our goal is to provide a simple, secure and user-friendly '+
+   'communication experience.'
+ },
+
+ terms:{
+  title:'Terms & Conditions',
+  text:
+   'CHATSECURELY TERMS & CONDITIONS\n\n'+
+   '1. ACCEPTANCE\n'+
+   'By creating or using a ChatSecurely account, you agree '+
+   'to follow these terms and applicable laws.\n\n'+
+   '2. ACCOUNT SECURITY\n'+
+   'You are responsible for protecting your login details. '+
+   'Do not share your password with anyone.\n\n'+
+   '3. RESPONSIBLE USE\n'+
+   'Do not use the platform to harass, threaten, impersonate, '+
+   'spam or harm other people.\n\n'+
+   '4. CONTENT\n'+
+   'You are responsible for the content you send or post.\n\n'+
+   '5. SERVICE CHANGES\n'+
+   'Features may change or be temporarily unavailable during updates.\n\n'+
+   'This is an initial draft and must be reviewed before public release.'
+ },
+
+ privacy:{
+  title:'Privacy Policy',
+  text:
+   'ChatSecurely Privacy Policy\n\n'+
+   'Last updated: December 25, 2026\n\n'+
+
+   '1. Information We Collect\n\n'+
+   'ChatSecurely may collect the following information when you use our app:\n\n'+
+
+   '- Email address: Used for account registration, login, account verification, password recovery and important account-related communication.\n'+
+   '- Username: Used to identify your profile and help other users find you.\n'+
+   '- Date of birth (DOB): Used to check age eligibility and help maintain platform safety.\n'+
+   '- Unique User ID: Used to identify your account and distinguish it from other users.\n'+
+   '- Profile photo or avatar: Used to display your chosen profile identity.\n'+
+   '- Bio: Used to show information you choose to share on your profile.\n'+
+   '- Phone number: If provided, it may be used for the account-related purposes explained when collected.\n'+
+   '- Messages: Used to deliver and display conversations between users.\n'+
+   '- Friend requests and connections: Used to manage friendships and connection requests.\n'+
+   '- Stories and interactions: Used to provide story publishing, viewing, likes and replies.\n'+
+   '- App activity information: Information such as online status, typing status and message-read status may be used to provide chat features.\n\n'+
+
+   '2. Why We Collect This Information\n\n'+
+   'We collect information to:\n\n'+
+   '- Create and manage user accounts.\n'+
+   '- Allow users to log in securely.\n'+
+   '- Help users find and connect with other users.\n'+
+   '- Provide messaging, friends and story features.\n'+
+   '- Maintain account security and prevent misuse.\n'+
+   '- Help users recover access to their accounts.\n'+
+   '- Improve the reliability and functionality of ChatSecurely.\n\n'+
+
+   '3. Why Your Email Address Is Private\n\n'+
+   'Your email address is used for account-related purposes, including login and account recovery.\n\n'+
+   'It is not displayed publicly on your profile and is not intended to be visible to other users. Other users can identify you through your username and Unique User ID instead.\n\n'+
+
+   '4. Information Visible to Other Users\n\n'+
+   'Depending on your profile and app settings, other users may see:\n\n'+
+   '- Your username.\n'+
+   '- Your Unique User ID.\n'+
+   '- Your chosen profile photo or avatar.\n'+
+   '- Your bio.\n'+
+   '- Information and activity you share through ChatSecurely features.\n\n'+
+   'Do not share private or sensitive information in public profile fields or messages unless you are comfortable sharing it.\n\n'+
+
+   '5. Data Storage and Security\n\n'+
+   'ChatSecurely uses Firebase services to support account authentication and data storage.\n\n'+
+   'We take reasonable steps to protect account information and prevent unauthorized access. However, no internet-based service can guarantee absolute security.\n\n'+
+
+   '6. Third-Party Services\n\n'+
+   'Some app functions rely on third-party infrastructure, including Google Firebase. These services may process information as necessary to provide their functions and are subject to their own privacy policies and terms.\n\n'+
+
+   '7. Account Deletion\n\n'+
+   'Users can request account deletion through the Delete Account option.\n\n'+
+   'Deleting an account may remove the login account and profile documents handled by the deletion process. Other information, such as messages, stories, friend requests or records connected to other users, may remain until separately deleted through the appropriate cleanup process.\n\n'+
+
+   '8. User Responsibility\n\n'+
+   'Users should keep their login credentials private and avoid sharing passwords or sensitive personal information with other users.\n\n'+
+
+   '9. Changes to This Policy\n\n'+
+   'We may update this Privacy Policy when ChatSecurely introduces new features or changes how information is handled. Updated text will be made available in the app.\n\n'+
+
+   '10. Contact\n\n'+
+   'For questions or concerns about this Privacy Policy, contact the ChatSecurely team through the official support channel provided in the app.'
+ },
+
+ rules:{
+  title:'Rules & Policy',
+  text:
+   'CHATSECURELY COMMUNITY RULES\n\n'+
+   '1. Respect every user.\n'+
+   '2. Do not send spam or abusive messages.\n'+
+   '3. Do not impersonate other people.\n'+
+   '4. Do not misuse another person’s account or information.\n'+
+   '5. Respect other people’s privacy.\n'+
+   '6. Protect your account and login credentials.\n'+
+   '7. Use reporting and blocking features responsibly.'
+ }
+
+};
+
+function showInfo(type){
+
+ const item=information[type];
+
+ if(!item)return;
+
+ $('infoTitle').textContent=item.title;
+ $('infoContent').textContent=item.text;
+
+ $('infoModal').classList.add('show');
+
+}
+
+function closeInfo(){
+ $('infoModal').classList.remove('show');
+}
+
+/* PREMIUM */
+
+function showPremiumInfo(){
+
+ if(!isOwnerAdmin){
+  $('premiumModal').classList.add('show');
+ }
+
+}
+
+function closePremiumInfo(){
+ $('premiumModal').classList.remove('show');
+}
+
+
+/* DELETE ACCOUNT */
+
+function openDeleteAccount(){
+
+ if(!currentUser){
+  alert('Please log in again.');
+  return;
+ }
+
+ $('deletePassword').value='';
+ $('deleteConfirm').checked=false;
+ $('deleteStatus').textContent='';
+
+ $('deleteAccountModal').classList.add('show');
+
+}
+
+function closeDeleteAccount(){
+ $('deleteAccountModal').classList.remove('show');
+}
+
+async function confirmDeleteAccount(){
+
+ if(!currentUser){
+  alert('Please log in again.');
+  return;
+ }
+
+ const password=$('deletePassword').value;
+ const confirmed=$('deleteConfirm').checked;
+
+ const button=$('deleteAccountButton');
+ const status=$('deleteStatus');
+
+ if(!password){
+  status.textContent='Please enter your password.';
+  return;
+ }
+
+ if(!confirmed){
+  status.textContent='Please confirm account deletion.';
+  return;
+ }
+
+ if(!currentUser.email){
+  status.textContent='Your account does not have an email address.';
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent='Deleting...';
+
+ try{
+
+  status.textContent='Verifying your account...';
+
+  const credential=EmailAuthProvider.credential(
+   currentUser.email,
+   password
+  );
+
+  await reauthenticateWithCredential(
+   currentUser,
+   credential
+  );
+
+  status.textContent='Removing profile information...';
+
+  await deleteDoc(
+   doc(db,'users',currentUser.uid)
+  );
+
+  await deleteDoc(
+   doc(db,'privateUsers',currentUser.uid)
+  );
+
+  status.textContent='Deleting login account...';
+
+  await deleteUser(currentUser);
+
+  alert('Your ChatSecurely account has been deleted.');
+
+  window.top.location.replace('index.html');
+
+ }catch(e){
+
+  console.error('Account deletion error:',e);
+
+  if(
+   e.code==='auth/wrong-password'||
+   e.code==='auth/invalid-credential'
+  ){
+
+   status.textContent='Incorrect password. Please try again.';
+
+  }else{
+
+   status.textContent=
+    'Deletion failed: '+e.message+
+    '. Please contact the administrator if your profile was already removed.';
+
+  }
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent='Permanently Delete Account';
+
+ }
+
+}
+
+/* LOGOUT */
+
+async function logout(){
+
+ if(!confirm('Do you want to log out?'))return;
+
+ try{
+
+  await signOut(auth);
+
+  window.top.location.replace('index.html');
+
+ }catch(e){
+
+  alert('Logout failed: '+e.message);
+
+ }
+
+}
+
+/* EXPOSE FUNCTIONS */
+
+Object.assign(window,{
+ openEdit,
+ closeEdit,
+ saveProfile,
+ openAvatarPicker,
+ closeAvatarPicker,
+ filterAvatars,
+ saveAvatar,
+ viewPicture,
+ closePicture,
+ openRequests,
+ openShortcut,
+ inviteFriends,
+ showInfo,
+ closeInfo,
+ showPremiumInfo,
+ closePremiumInfo,
+ openAdminDashboard,
+ logout,
+ openDeleteAccount,
+ closeDeleteAccount,
+ confirmDeleteAccount
+});
+
+</script>
+</body>
+</html>

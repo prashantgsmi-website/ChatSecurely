@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Settings</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080808;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:22px 16px 35px;
+}
+
+h2{font-size:24px;margin-bottom:22px}
+
+.section-title{
+ color:#a276ff;
+ font-size:12px;
+ margin:23px 4px 11px;
+ letter-spacing:.5px;
+}
+
+.card{
+ background:#171717;
+ border:1px solid #303030;
+ border-radius:13px;
+ padding:15px;
+ margin-bottom:10px;
+}
+
+.option{
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:17px 14px;
+ margin-bottom:9px;
+ background:#171717;
+ color:white;
+ border:1px solid #292929;
+ border-radius:11px;
+ text-align:left;
+ font-size:14px;
+ cursor:pointer;
+}
+
+.option span:last-child{
+ color:#999;
+ font-size:19px;
+}
+
+.description{
+ color:#999;
+ font-size:12px;
+ margin-top:5px;
+ line-height:1.5;
+}
+
+.theme-note{
+ color:#a276ff;
+ font-size:12px;
+ margin-top:13px;
+ line-height:1.5;
+}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:5;
+ background:#000c;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+
+.modal.show{display:flex}
+
+.panel{
+ width:100%;
+ max-width:370px;
+ background:#191919;
+ color:white;
+ border:1px solid #383838;
+ border-radius:15px;
+ padding:20px;
+ max-height:85vh;
+ overflow:auto;
+}
+
+.panel h3{margin-bottom:15px}
+
+.panel input{
+ width:100%;
+ padding:13px;
+ margin-bottom:11px;
+ background:#080808;
+ border:1px solid #444;
+ border-radius:9px;
+ color:white;
+ font-size:15px;
+ outline:none;
+}
+
+.action{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:9px;
+ background:#a276ff;
+ color:white;
+ font-weight:bold;
+ margin-top:5px;
+ cursor:pointer;
+}
+
+.action:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.cancel{
+ width:100%;
+ padding:12px;
+ border:0;
+ border-radius:9px;
+ background:#303030;
+ color:white;
+ margin-top:9px;
+ cursor:pointer;
+}
+
+.danger{
+ width:100%;
+ padding:13px;
+ border:1px solid #743838;
+ border-radius:9px;
+ background:#321818;
+ color:#ff7777;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
+}
+
+.danger:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.item{
+ padding:13px 0;
+ border-bottom:1px solid #333;
+ font-size:14px;
+}
+
+.item:last-child{border:0}
+
+.empty{
+ color:#999;
+ font-size:13px;
+ text-align:center;
+ padding:18px 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Settings</h2>
+
+<div class="section-title">SECURITY</div>
+
+<button class="option" onclick="openPin()">
+ <span>
+  <strong>App Lock / PIN</strong>
+  <div class="description" id="pinStatus">
+   Set or change your app PIN
+  </div>
+ </span>
+ <span>›</span>
+</button>
+
+<div class="section-title">PROFILE</div>
+
+<button class="option" onclick="chooseAvatar()">
+ <span>
+  <strong>Choose Your Profile Avatar</strong>
+  <div class="description">Choose a new avatar for your profile.</div>
+ </span>
+ <span>›</span>
+</button>
+
+<div class="section-title">APPEARANCE</div>
+
+<div class="card">
+ <strong>Choose Theme</strong>
+ <div class="description">
+  ChatSecurely currently uses the Dark Theme.
+ </div>
+
+ <div style="margin-top:14px">
+  <button class="action" onclick="setTheme()">
+   Dark Theme ✓
+  </button>
+ </div>
+
+ <div class="theme-note">
+  More themes will be available in future updates.
+ </div>
+</div>
+
+<div class="section-title">STARRED</div>
+
+<button class="option" onclick="openStarred('chats')">
+ <span>Starred Chats</span><span>›</span>
+</button>
+
+<button class="option" onclick="openStarred('people')">
+ <span>Starred People</span><span>›</span>
+</button>
+
+<div class="section-title">PRIVACY</div>
+
+<button class="option" onclick="openBlocked()">
+ <span>Blocked People</span><span>›</span>
+</button>
+
+<div class="section-title">HELP & INFORMATION</div>
+
+<button class="option" onclick="showInfo('About ChatSecurely')">
+ <span>About ChatSecurely</span><span>›</span>
+</button>
+
+<button class="option" onclick="showInfo('Help & FAQ')">
+ <span>Help & FAQ</span><span>›</span>
+</button>
+
+<button class="option" onclick="showInfo('Privacy Policy')">
+ <span>Privacy Policy</span><span>›</span>
+</button>
+
+<button class="option" onclick="showInfo('Terms & Conditions')">
+ <span>Terms & Conditions</span><span>›</span>
+</button>
+
+<!-- PIN MODAL -->
+
+<div class="modal" id="pinModal">
+ <div class="panel">
+
+  <h3 id="pinTitle">Set App PIN</h3>
+
+  <p class="description" style="margin-bottom:15px">
+   Create a 4–6 digit PIN for your ChatSecurely app lock.
+  </p>
+
+  <input
+   id="pinInput"
+   type="password"
+   inputmode="numeric"
+   autocomplete="new-password"
+   maxlength="6"
+   placeholder="Enter 4–6 digit PIN">
+
+  <input
+   id="confirmPin"
+   type="password"
+   inputmode="numeric"
+   autocomplete="new-password"
+   maxlength="6"
+   placeholder="Confirm PIN">
+
+  <button class="action" id="savePinButton" onclick="savePin()">
+   Save PIN
+  </button>
+
+  <button
+   class="danger"
+   id="disablePinButton"
+   onclick="disableAppLock()"
+   style="display:none">
+   Disable App Lock
+  </button>
+
+  <button class="cancel" onclick="closeModal('pinModal')">
+   Cancel
+  </button>
+
+ </div>
+</div>
+
+<!-- STARRED MODAL -->
+
+<div class="modal" id="starModal">
+ <div class="panel">
+  <h3 id="starTitle">Starred</h3>
+
+  <div id="starList" class="empty">
+   No starred items yet.
+  </div>
+
+  <button class="cancel" onclick="closeModal('starModal')">
+   Close
+  </button>
+ </div>
+</div>
+
+<!-- BLOCKED MODAL -->
+
+<div class="modal" id="blockedModal">
+ <div class="panel">
+  <h3>Blocked People</h3>
+
+  <div id="blockedList" class="empty">
+   No blocked people.
+  </div>
+
+  <button class="cancel" onclick="closeModal('blockedModal')">
+   Close
+  </button>
+ </div>
+</div>
+
+<!-- INFORMATION MODAL -->
+
+<div class="modal" id="infoModal">
+ <div class="panel">
+  <h3 id="infoTitle">Information</h3>
+
+  <p id="infoText" class="description"></p>
+
+  <button class="cancel" onclick="closeModal('infoModal')">
+   Close
+  </button>
+ </div>
+</div>
+
+<script type="module">
+
+import {auth} from "./firebase-config.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+/* CURRENT FIREBASE USER */
+
+let currentUid = null;
+let authReady = false;
+
+const pinStatus = document.getElementById("pinStatus");
+const savePinButton = document.getElementById("savePinButton");
+const disablePinButton = document.getElementById("disablePinButton");
+
+onAuthStateChanged(auth, user => {
+
+ currentUid = user ? user.uid : null;
+ authReady = true;
+
+ updatePinStatus();
+
+ console.log(
+  currentUid
+   ? "Settings authenticated."
+   : "Settings: no authenticated user."
+ );
+
+});
+
+/* USER-SPECIFIC STORAGE KEYS */
+
+function getPinHashKey(){
+ return currentUid
+  ? "chatSecurelyPinHash_" + currentUid
+  : null;
+}
+
+function getPinSaltKey(){
+ return currentUid
+  ? "chatSecurelyPinSalt_" + currentUid
+  : null;
+}
+
+/* UPDATE PIN STATUS */
+
+function updatePinStatus(){
+
+ if(!authReady || !currentUid){
+  pinStatus.textContent="Checking account...";
+  return;
+ }
+
+ const hash=localStorage.getItem(getPinHashKey());
+ const salt=localStorage.getItem(getPinSaltKey());
+
+ if(hash && salt){
+  pinStatus.textContent="App Lock is enabled";
+ }else if(!hash && !salt){
+  pinStatus.textContent="App Lock is disabled";
+ }else{
+  pinStatus.textContent="PIN information is incomplete";
+ }
+
+}
+
+/* THEME */
+
+window.setTheme = function(){
+
+ document.body.classList.remove("light");
+ localStorage.setItem("csTheme","dark");
+
+};
+
+/* AVATAR PICKER */
+
+window.chooseAvatar = function(){
+
+ window.location.href="profile.html?openAvatarPicker=1";
+
+};
+
+/* MODALS */
+
+window.closeModal = function(id){
+
+ document.getElementById(id).classList.remove("show");
+
+};
+
+/* OPEN PIN SETTINGS */
+
+window.openPin = function(){
+
+ if(!authReady || !currentUid){
+  alert("Please wait for your account to load, then try again.");
+  return;
+ }
+
+ const hash=localStorage.getItem(getPinHashKey());
+ const salt=localStorage.getItem(getPinSaltKey());
+
+ document.getElementById("pinInput").value="";
+ document.getElementById("confirmPin").value="";
+
+ document.getElementById("pinTitle").textContent=
+  hash && salt ? "Change App PIN" : "Set App PIN";
+
+ savePinButton.textContent=
+  hash && salt ? "Change PIN" : "Save PIN";
+
+ disablePinButton.style.display=
+  hash && salt ? "block" : "none";
+
+ document.getElementById("pinModal").classList.add("show");
+
+};
+
+/* HASH PIN USING PBKDF2 */
+
+async function createPinHash(pin,salt){
+
+ const encoder=new TextEncoder();
+
+ const key=await crypto.subtle.importKey(
+  "raw",
+  encoder.encode(pin),
+  "PBKDF2",
+  false,
+  ["deriveBits"]
+ );
+
+ const hash=await crypto.subtle.deriveBits(
+  {
+   name:"PBKDF2",
+   salt:salt,
+   iterations:150000,
+   hash:"SHA-256"
+  },
+  key,
+  256
+ );
+
+ return Array.from(new Uint8Array(hash))
+  .map(x=>x.toString(16).padStart(2,"0"))
+  .join("");
+
+}
+
+/* SAVE OR CHANGE PIN */
+
+window.savePin = async function(){
+
+ if(!authReady || !currentUid){
+  alert("Your account is not ready. Please try again.");
+  return;
+ }
+
+ const pin=document.getElementById("pinInput").value;
+ const confirm=document.getElementById("confirmPin").value;
+
+ if(!/^[0-9]{4,6}$/.test(pin)){
+  alert("Please enter a PIN with 4 to 6 digits.");
+  return;
+ }
+
+ if(pin!==confirm){
+  alert("PINs do not match.");
+  return;
+ }
+
+ if(!window.isSecureContext || !crypto.subtle){
+  alert("PIN setup requires a secure HTTPS connection.");
+  return;
+ }
+
+ savePinButton.disabled=true;
+ savePinButton.textContent="Saving...";
+
+ try{
+
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+
+  const hash=await createPinHash(pin,salt);
+
+  const saltHex=Array.from(salt)
+   .map(x=>x.toString(16).padStart(2,"0"))
+   .join("");
+
+  localStorage.setItem(getPinSaltKey(),saltHex);
+  localStorage.setItem(getPinHashKey(),hash);
+
+  document.getElementById("pinInput").value="";
+  document.getElementById("confirmPin").value="";
+
+  closeModal("pinModal");
+  updatePinStatus();
+
+  alert("Your App PIN has been saved successfully.");
+
+ }catch(error){
+
+  console.error("PIN save error:",error);
+  alert("Could not save PIN. Please try again.");
+
+ }finally{
+
+  savePinButton.disabled=false;
+  savePinButton.textContent="Change PIN";
+
+ }
+
+};
+
+/* DISABLE APP LOCK */
+
+window.disableAppLock = function(){
+
+ if(!authReady || !currentUid){
+  alert("Your account is not ready. Please try again.");
+  return;
+ }
+
+ const hashKey=getPinHashKey();
+ const saltKey=getPinSaltKey();
+
+ const hash=localStorage.getItem(hashKey);
+ const salt=localStorage.getItem(saltKey);
+
+ if(!hash || !salt){
+  alert("No complete App PIN is configured.");
+  return;
+ }
+
+ const confirmed=confirm(
+  "Are you sure you want to disable App Lock? " +
+  "Your ChatSecurely app will no longer ask for a PIN when reopened."
+ );
+
+ if(!confirmed) return;
+
+ try{
+
+  localStorage.removeItem(hashKey);
+  localStorage.removeItem(saltKey);
+
+  document.getElementById("pinInput").value="";
+  document.getElementById("confirmPin").value="";
+
+  closeModal("pinModal");
+  updatePinStatus();
+
+  alert("App Lock has been disabled successfully.");
+
+ }catch(error){
+
+  console.error("Disable App Lock error:",error);
+
+  alert("Could not disable App Lock. Please try again.");
+
+ }
+
+};
+
+/* STARRED ITEMS */
+
+window.openStarred = function(type){
+
+ const title=type==="chats"
+  ? "Starred Chats"
+  : "Starred People";
+
+ document.getElementById("starTitle").textContent=title;
+
+ document.getElementById("starList").innerHTML=
+  "<div class='empty'>No starred items yet. Your starred "+
+  (type==="chats"?"chats":"people")+
+  " will appear here after Firebase integration.</div>";
+
+ document.getElementById("starModal").classList.add("show");
+
+};
+
+/* BLOCKED PEOPLE */
+
+window.openBlocked = function(){
+
+ document.getElementById("blockedList").innerHTML=
+  "<div class='empty'>No blocked people yet. Your blocked list "+
+  "will appear here after Firebase integration.</div>";
+
+ document.getElementById("blockedModal").classList.add("show");
+
+};
+
+/* INFORMATION */
+
+const information={
+
+ "About ChatSecurely":
+ "ChatSecurely is a messaging application designed for private conversations, friends and text stories.",
+
+ "Help & FAQ":
+ "For help with your account, login, messages or app settings, contact the ChatSecurely support team when support is available.",
+
+ "Privacy Policy":
+ "ChatSecurely may process account details, usernames, contact information when provided, messages and app activity to provide its features. Data handling and retention details must be explained in the final official Privacy Policy.",
+
+ "Terms & Conditions":
+ "By using ChatSecurely, users must follow the app rules, respect other users and avoid misuse. The complete official terms will explain account responsibilities, acceptable use and service conditions."
+
+};
+
+window.showInfo = function(title){
+
+ document.getElementById("infoTitle").textContent=title;
+
+ document.getElementById("infoText").textContent=
+  information[title]||"Information is not available.";
+
+ document.getElementById("infoModal").classList.add("show");
+
+};
+
+/* LOAD THEME */
+
+window.setTheme();
+
+</script>
+
+</body>
+</html>

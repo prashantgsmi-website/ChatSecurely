@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ChatSecurely - Request Box</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#080808;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:22px 15px;
+}
+
+h2{font-size:24px;margin-bottom:8px}
+.subtitle{font-size:13px;color:#888;margin-bottom:25px}
+.heading{font-size:13px;color:#aaa;margin-bottom:13px}
+
+.request{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:14px;
+ background:#171717;
+ border:1px solid #303030;
+ border-radius:13px;
+ margin-bottom:12px;
+}
+
+.avatar{
+ width:52px;
+ height:52px;
+ border-radius:50%;
+ background:#302443;
+ border:1px solid #a276ff;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#d4baff;
+ font-size:20px;
+ font-weight:bold;
+ flex-shrink:0;
+ cursor:pointer;
+ overflow:hidden;
+}
+
+.avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+.info{flex:1;min-width:0;cursor:pointer}
+.info h3{font-size:15px;margin-bottom:5px}
+.info p{
+ font-size:12px;
+ color:#999;
+ overflow-wrap:anywhere;
+}
+
+.actions{display:flex;flex-direction:row;gap:7px}
+
+.actions button{
+ flex:1;
+ border:0;
+ border-radius:8px;
+ padding:9px 12px;
+ font-size:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.actions button:disabled{opacity:.5}
+.accept{background:#a276ff;color:white}
+.deny{background:#303030;color:#ddd}
+
+.empty{
+ text-align:center;
+ color:#777;
+ padding:55px 12px;
+ line-height:1.7;
+}
+
+.empty .symbol{font-size:38px;margin-bottom:12px}
+
+.message{
+ color:#aaa;
+ font-size:13px;
+ margin:12px 0;
+ line-height:1.5;
+}
+
+/* GOLDEN ANIMATION */
+@keyframes goldShine{
+ 0%{left:-75%}
+ 100%{left:160%}
+}
+
+@keyframes goldGlow{
+ 0%,100%{
+  box-shadow:0 0 12px #d9ad4c35,0 0 25px #d9ad4c12;
+ }
+ 50%{
+  box-shadow:0 0 20px #e8c46b66,0 0 38px #d9ad4c25;
+ }
+}
+
+@keyframes goldBorder{
+ 0%,100%{border-color:#9e762b}
+ 50%{border-color:#ffe5a0}
+}
+
+/* FOUNDER REQUEST CARD */
+.founder-request{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(
+  120deg,#211a0b,#171717,#30230e
+ );
+ border:1px solid #d9ad4c;
+ animation:goldGlow 3.5s ease-in-out infinite;
+}
+
+.founder-request::before,
+.founder-mode .profile-head::before,
+.founder-mode .details::before,
+.founder-mode .founder-description::before{
+ content:"";
+ position:absolute;
+ top:-100%;
+ left:-75%;
+ width:45%;
+ height:300%;
+ transform:rotate(25deg);
+ background:linear-gradient(
+  90deg,transparent,#fff7d580,transparent
+ );
+ animation:goldShine 4s linear infinite;
+ pointer-events:none;
+}
+
+.founder-request .avatar{
+ border:2px solid #e5bd65;
+ background:#3b2b0d;
+ color:#ffe3a0;
+ box-shadow:0 0 15px #d9ad4c70;
+}
+
+.founder-request .info h3{color:#ffe0a0}
+.founder-request .info p{color:#d0b879}
+
+.founder-tag{
+ display:inline-block;
+ color:#ffe2a0;
+ border:1px solid #c49a43;
+ border-radius:20px;
+ padding:4px 8px;
+ font-size:9px;
+ letter-spacing:1px;
+ margin-bottom:6px;
+}
+
+.founder-request .accept{
+ background:linear-gradient(100deg,#a77a25,#f1d58c);
+ color:#211604;
+}
+
+/* PROFILE VIEW */
+.profile{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:3;
+ background:#080808;
+ padding:22px 16px;
+ overflow-y:auto;
+}
+
+.profile.show{display:block}
+
+.back{
+ background:#242424;
+ color:white;
+ border:0;
+ padding:11px 16px;
+ border-radius:9px;
+ margin-bottom:30px;
+ cursor:pointer;
+}
+
+.profile-head{
+ position:relative;
+ overflow:hidden;
+ text-align:center;
+ margin-bottom:25px;
+ padding:20px 10px;
+ border-radius:16px;
+}
+
+.big-avatar{
+ width:100px;
+ height:100px;
+ margin:0 auto 15px;
+ border-radius:50%;
+ background:#302443;
+ border:2px solid #a276ff;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:35px;
+ color:#d4baff;
+ overflow:hidden;
+}
+
+.big-avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+.profile-head h2{margin-bottom:7px}
+.profile-head p{color:#aaa;font-size:14px}
+
+/* FOUNDER PROFILE */
+.founder-mode .profile-head{
+ background:linear-gradient(
+  145deg,#211a0b,#151515,#30230e
+ );
+ border:1px solid #d9ad4c;
+ animation:goldGlow 3.5s ease-in-out infinite;
+}
+
+.founder-mode .profile-head>*{
+ position:relative;
+ z-index:1;
+}
+
+.founder-mode .big-avatar{
+ border:3px solid #e5bd65;
+ background-color:#3b2b0d;
+ color:#ffe3a0;
+ box-shadow:0 0 15px #d9ad4c70,0 0 28px #d9ad4c30;
+ animation:goldBorder 3s ease-in-out infinite;
+}
+
+.founder-mode .profile-head h2{
+ color:#ffe1a0;
+ text-shadow:0 0 12px #d9ad4c77;
+}
+
+.founder-mode .profile-head p{color:#e2c887}
+
+.owner-badge{
+ display:inline-block;
+ margin-top:10px;
+ padding:7px 13px;
+ border:1px solid #d9ad4c;
+ border-radius:20px;
+ color:#ffe3a0;
+ font-size:11px;
+ letter-spacing:1px;
+ background:#241b0b;
+ box-shadow:0 0 12px #d9ad4c33;
+}
+
+.details{
+ position:relative;
+ overflow:hidden;
+ background:#171717;
+ border:1px solid #303030;
+ padding:18px;
+ border-radius:12px;
+}
+
+.detail{
+ position:relative;
+ z-index:1;
+ margin-bottom:18px;
+}
+
+.detail:last-child{margin-bottom:0}
+
+.detail label{
+ color:#999;
+ font-size:11px;
+ display:block;
+ margin-bottom:6px;
+}
+
+.detail p{
+ font-size:15px;
+ overflow-wrap:anywhere;
+}
+
+.founder-mode .details{
+ background:linear-gradient(
+  145deg,#211a0b,#17140d,#30230e
+ );
+ border:1px solid #d9ad4c;
+ animation:goldGlow 4s ease-in-out infinite;
+}
+
+.founder-mode .details::before{z-index:0}
+
+.founder-mode .detail{
+ border-bottom:1px solid #49391d;
+ padding-bottom:13px;
+}
+
+.founder-mode .detail:last-child{
+ border-bottom:0;
+ padding-bottom:0;
+}
+
+.founder-mode .detail label{color:#d9b968}
+.founder-mode .detail p{color:#ffe5ae}
+
+.founder-description{
+ position:relative;
+ z-index:1;
+ overflow:hidden;
+ text-align:center;
+ padding:17px;
+ margin-bottom:18px;
+ border:1px solid #9e7a34;
+ background:linear-gradient(145deg,#211a0b,#17140d);
+ border-radius:13px;
+}
+
+.founder-description h3{
+ color:#f4d58c;
+ font-size:17px;
+ margin-bottom:9px;
+}
+
+.founder-description p{
+ color:#d4c095;
+ font-size:13px;
+ line-height:1.7;
+}
+
+.premium-crown{
+ display:block;
+ font-size:34px;
+ margin-bottom:8px;
+ filter:drop-shadow(0 0 9px #e8bd50);
+}
+
+.premium-status{
+ display:inline-block;
+ margin-top:12px;
+ padding:8px 13px;
+ border-radius:20px;
+ border:1px solid #d9ad4c;
+ background:#34250d;
+ color:#ffe5a0;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:.6px;
+}
+
+.founder-privileges{
+ position:relative;
+ z-index:1;
+ margin-top:18px;
+ padding:16px;
+ border-radius:12px;
+ background:#17130b;
+ border:1px solid #755a28;
+}
+
+.founder-privileges h3{
+ color:#f4d58c;
+ font-size:14px;
+ margin-bottom:12px;
+}
+
+.privilege{
+ color:#e7d4a5;
+ font-size:12px;
+ line-height:1.6;
+ padding:8px 0;
+ border-bottom:1px solid #3a2e19;
+}
+
+.privilege:last-child{border-bottom:0}
+
+#premiumLabel{
+ margin-top:15px;
+ color:#d9ad4c;
+ font-size:12px;
+ text-align:center;
+ font-weight:bold;
+ letter-spacing:.5px;
+}
+
+@media(max-width:390px){
+ .request{gap:8px;padding:11px}
+ .avatar{width:44px;height:44px}
+ .actions{gap:5px}
+ .actions button{padding:9px 8px;font-size:11px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .founder-request,
+ .founder-mode .profile-head,
+ .founder-mode .details,
+ .founder-mode .big-avatar{
+  animation:none;
+ }
+ .founder-request::before,
+ .founder-mode .profile-head::before,
+ .founder-mode .details::before,
+ .founder-mode .founder-description::before{
+  animation:none;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<h2>Request Box</h2>
+<p class="subtitle">Manage your incoming friend requests.</p>
+
+<div class="heading">INCOMING REQUESTS</div>
+
+<div id="requestList">
+ <div class="empty">Loading requests...</div>
+</div>
+
+<div class="profile" id="profile">
+
+ <button class="back" id="backButton" type="button">← Back</button>
+
+ <div class="profile-head" id="profileHead">
+  <div class="big-avatar" id="profilePicture">?</div>
+  <h2 id="profileName">Username</h2>
+  <p id="profileBioShort">Bio</p>
+  <div id="ownerBadge"></div>
+ </div>
+
+ <div id="founderDescription"></div>
+
+ <div class="details">
+
+  <div class="detail">
+   <label>USERNAME</label>
+   <p id="profileUsername"></p>
+  </div>
+
+  <div class="detail">
+   <label>UNIQUE ID</label>
+   <p id="profileId"></p>
+  </div>
+
+  <div class="detail">
+   <label>BIO</label>
+   <p id="profileBio"></p>
+  </div>
+
+  <div class="detail" id="founderUidDetail" hidden>
+   <label>OFFICIAL FOUNDER UID</label>
+   <p id="profileFounderUid"></p>
+  </div>
+
+  <div class="detail" id="founderRoleDetail" hidden>
+   <label>ACCOUNT ROLE</label>
+   <p>Official ChatSecurely Founder</p>
+  </div>
+
+  <div class="detail" id="founderPremiumDetail" hidden>
+   <label>PREMIUM MEMBERSHIP</label>
+   <p>Lifetime Premium · Permanent Access</p>
+  </div>
+
+  <div class="detail" id="founderExpiryDetail" hidden>
+   <label>PREMIUM EXPIRY</label>
+   <p>No Expiry · Lifetime Access</p>
+  </div>
+
+  <div class="detail" id="founderStatusDetail" hidden>
+   <label>FOUNDER STATUS</label>
+   <p>Official Founder Account</p>
+  </div>
+
+  <div class="detail" id="founderSinceDetail" hidden>
+   <label>FOUNDER SINCE</label>
+   <p>ChatSecurely Founding Member</p>
+  </div>
+
+ </div>
+
+ <div id="founderPrivileges"></div>
+ <div id="premiumLabel"></div>
+
+</div>
+
+<script type="module">
+
+import {auth,db} from "./firebase-config.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ collection,
+ query,
+ where,
+ onSnapshot,
+ doc,
+ getDoc,
+ updateDoc,
+ writeBatch,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const FOUNDER_UID="hUHlMacRdVbRSaUaxP99zoEY2mn2";
+
+let incomingRequests=[];
+let unsubscribeRequests=null;
+
+const $=id=>document.getElementById(id);
+const requestList=$("requestList");
+
+/* STRICT FOUNDER IDENTIFICATION */
+
+function isFounder(uid){
+ return uid===FOUNDER_UID;
+}
+
+/* INITIAL AVATAR */
+
+function showInitialAvatar(element,username){
+
+ element.replaceChildren();
+
+ element.textContent=
+  (username||"?").charAt(0).toUpperCase()||"?";
+}
+
+/* SELECTED AVATAR */
+
+function showSelectedAvatar(element,user){
+
+ const avatarId=String(user.avatarId||"");
+
+ const match=/^cs_avatar_(0[1-9]|[12][0-9]|3[0-6])$/.exec(avatarId);
+
+ if(!match){
+  showInitialAvatar(element,user.username);
+  return;
+ }
+
+ const img=document.createElement("img");
+
+ img.src="./avatar-"+match[1]+".jpg";
+ img.alt=user.avatarName||"Selected avatar";
+
+ img.onerror=()=>{
+  showInitialAvatar(element,user.username);
+ };
+
+ element.replaceChildren(img);
+}
+
+/* CUSTOM PHOTO > SELECTED AVATAR > INITIAL */
+
+function showUserAvatar(element,user){
+
+ if(user.photoURL){
+
+  const img=document.createElement("img");
+
+  img.src=user.photoURL;
+  img.alt="Profile picture";
+
+  img.onerror=()=>{
+   showSelectedAvatar(element,user);
+  };
+
+  element.replaceChildren(img);
+
+ }else{
+
+  showSelectedAvatar(element,user);
+
+ }
+
+}
+
+/* MESSAGES */
+
+function showMessage(message){
+
+ requestList.replaceChildren();
+
+ const div=document.createElement("div");
+ div.className="message";
+ div.textContent=message;
+
+ requestList.appendChild(div);
+}
+
+function showEmpty(){
+
+ requestList.innerHTML=`
+  <div class="empty">
+   <div class="symbol">♧</div>
+   No Requests Yet
+   <br>
+   New friend requests will appear here.
+  </div>
+ `;
+}
+
+/* AUTHENTICATION AND LIVE REQUESTS */
+
+onAuthStateChanged(auth,user=>{
+
+ if(unsubscribeRequests){
+  unsubscribeRequests();
+  unsubscribeRequests=null;
+ }
+
+ if(!user){
+  location.href="index.html";
+  return;
+ }
+
+ const requestsQuery=query(
+  collection(db,"friendRequests"),
+  where("toUid","==",user.uid)
+ );
+
+ unsubscribeRequests=onSnapshot(
+  requestsQuery,
+  async snapshot=>{
+
+   try{
+
+    const requests=snapshot.docs.filter(
+     item=>item.data().status==="pending"
+    );
+
+    const loadedRequests=await Promise.all(
+     requests.map(async item=>{
+
+      const requestData=item.data();
+
+      const senderSnapshot=await getDoc(
+       doc(db,"users",requestData.fromUid)
+      );
+
+      if(!senderSnapshot.exists())return null;
+
+      const senderData=senderSnapshot.data();
+
+      return{
+       id:item.id,
+       ...senderData,
+       fromUid:requestData.fromUid,
+       isFounder:isFounder(requestData.fromUid)
+      };
+
+     })
+    );
+
+    incomingRequests=loadedRequests.filter(Boolean);
+
+    renderRequests();
+
+   }catch(error){
+
+    console.error("Request loading error:",error);
+
+    showMessage(
+     "Unable to load request details: "+error.message
+    );
+
+   }
+
+  },
+  error=>{
+
+   console.error(error);
+
+   showMessage(
+    "Unable to load requests: "+error.message
+   );
+
+  }
+ );
+
+});
+
+/* DISPLAY REQUESTS */
+
+function renderRequests(){
+
+ requestList.replaceChildren();
+
+ if(incomingRequests.length===0){
+  showEmpty();
+  return;
+ }
+
+ incomingRequests.forEach(user=>{
+
+  const card=document.createElement("div");
+  card.className="request";
+
+  if(user.isFounder){
+   card.classList.add("founder-request");
+  }
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+
+  showUserAvatar(avatar,user);
+
+  avatar.onclick=()=>openProfile(user);
+
+  const info=document.createElement("div");
+  info.className="info";
+
+  const name=document.createElement("h3");
+  name.textContent=user.username||"Unknown user";
+
+  const id=document.createElement("p");
+  id.textContent="ID: "+(user.uniqueId||"Unavailable");
+
+  if(user.isFounder){
+
+   const tag=document.createElement("div");
+   tag.className="founder-tag";
+   tag.textContent="👑 OFFICIAL FOUNDER";
+
+   info.appendChild(tag);
+
+  }
+
+  info.append(name,id);
+  info.onclick=()=>openProfile(user);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const accept=document.createElement("button");
+  accept.className="accept";
+  accept.textContent="Accept";
+
+  const deny=document.createElement("button");
+  deny.className="deny";
+  deny.textContent="Deny";
+
+  accept.onclick=()=>updateRequest(
+   user.id,"accepted",accept,deny
+  );
+
+  deny.onclick=()=>updateRequest(
+   user.id,"denied",deny,accept
+  );
+
+  actions.append(accept,deny);
+  card.append(avatar,info,actions);
+
+  requestList.appendChild(card);
+
+ });
+
+}
+
+/* OPEN SENDER PROFILE */
+
+function openProfile(user){
+
+ const profile=$("profile");
+ const founder=isFounder(user.fromUid);
+
+ profile.classList.add("show");
+ profile.classList.toggle("founder-mode",founder);
+
+ showUserAvatar($("profilePicture"),user);
+
+ $("profileName").textContent=user.username||"Unknown user";
+ $("profileBioShort").textContent=user.bio||"No bio available";
+
+ $("profileUsername").textContent=user.username||"Unavailable";
+ $("profileId").textContent=user.uniqueId||"Unavailable";
+ $("profileBio").textContent=user.bio||"No bio available";
+
+ $("ownerBadge").replaceChildren();
+ $("founderDescription").replaceChildren();
+ $("founderPrivileges").replaceChildren();
+ $("premiumLabel").textContent="";
+
+ const founderFields=[
+  "founderUidDetail",
+  "founderRoleDetail",
+  "founderPremiumDetail",
+  "founderExpiryDetail",
+  "founderStatusDetail",
+  "founderSinceDetail"
+ ];
+
+ founderFields.forEach(id=>{
+  $(id).hidden=!founder;
+ });
+
+ if(founder){
+
+  $("profileFounderUid").textContent=FOUNDER_UID;
+
+  const badge=document.createElement("div");
+  badge.className="owner-badge";
+  badge.textContent="👑 OFFICIAL CHATSECURELY OWNER";
+
+  $("ownerBadge").appendChild(badge);
+
+  const description=document.createElement("div");
+  description.className="founder-description";
+
+  const crown=document.createElement("span");
+  crown.className="premium-crown";
+  crown.textContent="👑";
+
+  const heading=document.createElement("h3");
+  heading.textContent="ChatSecurely Founder";
+
+  const paragraph=document.createElement("p");
+  paragraph.textContent=
+   "Official Founder of ChatSecurely. This account is assigned permanent Founder Premium access by the app's Founder UID rule.";
+
+  const premium=document.createElement("div");
+  premium.className="premium-status";
+  premium.textContent="✦ LIFETIME PREMIUM · NO EXPIRY";
+
+  description.append(
+   crown,heading,paragraph,premium
+  );
+
+  $("founderDescription").appendChild(description);
+
+  const privileges=document.createElement("div");
+  privileges.className="founder-privileges";
+
+  const privilegesHeading=document.createElement("h3");
+  privilegesHeading.textContent="✦ FOUNDER PRIVILEGES";
+
+  privileges.appendChild(privilegesHeading);
+
+  const items=[
+   "Permanent Lifetime Premium access",
+   "Official Founder identity and golden badge",
+   "Exclusive golden profile appearance",
+   "Golden message styling in private chats",
+   "Founder-only visual identity in supported app sections",
+   "Permanent Founder status based on the verified UID"
+  ];
+
+  items.forEach(value=>{
+
+   const item=document.createElement("div");
+   item.className="privilege";
+   item.textContent="✦ "+value;
+
+   privileges.appendChild(item);
+
+  });
+
+  $("founderPrivileges").appendChild(privileges);
+
+  $("premiumLabel").textContent=
+   "👑 CHATSECURELY · OFFICIAL FOUNDER · LIFETIME PREMIUM";
+
+ }
+
+}
+
+$("backButton").onclick=()=>{
+ $("profile").classList.remove("show");
+};
+
+/* ACCEPT OR DENY REQUEST */
+
+async function updateRequest(requestId,status,button,otherButton){
+
+ button.disabled=true;
+ otherButton.disabled=true;
+
+ button.textContent=status==="accepted"
+  ?"Accepting..."
+  :"Denying...";
+
+ try{
+
+  const currentUser=auth.currentUser;
+
+  if(!currentUser){
+   throw new Error("Please sign in again.");
+  }
+
+  const requestRef=doc(db,"friendRequests",requestId);
+
+  const requestSnapshot=await getDoc(requestRef);
+
+  if(!requestSnapshot.exists()){
+   throw new Error("This request no longer exists.");
+  }
+
+  const requestData=requestSnapshot.data();
+
+  if(
+   requestData.toUid!==currentUser.uid ||
+   requestData.status!=="pending"
+  ){
+   throw new Error("This request is no longer available.");
+  }
+
+  if(status==="denied"){
+
+   await updateDoc(requestRef,{
+    status:"denied"
+   });
+
+   return;
+  }
+
+  if(status==="accepted"){
+
+   const friendshipRef=doc(db,"friends",requestId);
+
+   const batch=writeBatch(db);
+
+   batch.set(friendshipRef,{
+    user1:requestData.fromUid,
+    user2:currentUser.uid,
+    requestId:requestId,
+    createdAt:serverTimestamp()
+   });
+
+   batch.update(requestRef,{
+    status:"accepted"
+   });
+
+   await batch.commit();
+
+   alert("Friend request accepted successfully!");
+
+  }
+
+ }catch(error){
+
+  console.error("Request update error:",error);
+
+  alert("Unable to update request: "+error.message);
+
+  button.disabled=false;
+  otherButton.disabled=false;
+
+  button.textContent=status==="accepted"
+   ?"Accept"
+   :"Deny";
+
+ }
+
+}
+
+</script>
+
+</body>
+</html>

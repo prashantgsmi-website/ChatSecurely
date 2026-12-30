@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Stories | ChatSecurely</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 5%,rgba(162,118,255,.18),transparent 48%),
+    #080808;
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;
+}
+
+.page{
+  width:100%;
+  max-width:520px;
+  min-height:100vh;
+  margin:auto;
+  padding:25px 20px 35px;
+  display:flex;
+  flex-direction:column;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+
+.brand img{
+  width:37px;
+  height:37px;
+  object-fit:contain;
+  border-radius:12px;
+}
+
+.back{
+  text-decoration:none;
+  color:#ddd;
+  background:#17141f;
+  border:1px solid #302544;
+  padding:10px 15px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:600;
+}
+
+.back:active{
+  transform:scale(.96);
+}
+
+.hero{
+  text-align:center;
+  padding-top:65px;
+}
+
+.orbit{
+  width:172px;
+  height:172px;
+  margin:0 auto 30px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  position:relative;
+  background:radial-gradient(circle,rgba(162,118,255,.16),transparent 68%);
+}
+
+.ring{
+  position:absolute;
+  inset:5px;
+  border:2px solid rgba(162,118,255,.75);
+  border-radius:50%;
+  border-right-color:transparent;
+  animation:rotate 8s linear infinite;
+}
+
+.ring.two{
+  inset:17px;
+  border:1px dashed rgba(190,160,255,.65);
+  animation:rotate 12s linear infinite reverse;
+}
+
+.story-icon{
+  width:105px;
+  height:105px;
+  border-radius:30px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#29203c,#111019);
+  border:1px solid rgba(190,160,255,.4);
+  box-shadow:0 0 45px rgba(162,118,255,.25);
+}
+
+.story-icon svg{
+  width:54px;
+  height:54px;
+  stroke:#c7a9ff;
+}
+
+.spark{
+  position:absolute;
+  color:#c9aaff;
+  font-size:18px;
+  animation:float 3s ease-in-out infinite;
+}
+
+.s1{top:13px;right:15px;}
+.s2{bottom:20px;left:4px;animation-delay:1s;}
+.s3{top:50%;right:-5px;animation-delay:1.5s;}
+
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 15px;
+  border-radius:30px;
+  background:rgba(162,118,255,.11);
+  border:1px solid rgba(162,118,255,.28);
+  color:#cbb2ff;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+.status-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#b38aff;
+  box-shadow:0 0 10px #a276ff;
+  animation:pulse 1.5s infinite;
+}
+
+h1{
+  font-size:37px;
+  line-height:1.15;
+  margin-top:22px;
+  letter-spacing:-1.3px;
+}
+
+h1 span{
+  color:#b18aff;
+}
+
+.description{
+  color:#a7a1b2;
+  font-size:14px;
+  line-height:1.8;
+  max-width:350px;
+  margin:17px auto 0;
+}
+
+.progress-card{
+  margin-top:38px;
+  padding:19px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#171321,#100e15);
+  border:1px solid #30243f;
+  text-align:left;
+}
+
+.progress-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:13px;
+}
+
+.progress-title{
+  font-size:14px;
+  font-weight:700;
+}
+
+.progress-label{
+  color:#b99aff;
+  font-size:11px;
+  font-weight:700;
+}
+
+.progress-line{
+  height:6px;
+  background:#30283b;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.progress-line div{
+  height:100%;
+  width:65%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#8050d8,#c4a4ff);
+  animation:loading 2.5s ease-in-out infinite alternate;
+}
+
+.progress-note{
+  color:#81798d;
+  font-size:11px;
+  margin-top:12px;
+}
+
+.features{
+  margin-top:30px;
+  text-align:left;
+}
+
+.features-heading{
+  color:#8e879b;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  margin-bottom:14px;
+}
+
+.feature{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px;
+  margin-bottom:10px;
+  background:#111015;
+  border:1px solid #211d29;
+  border-radius:16px;
+}
+
+.feature-icon{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:#241a35;
+  color:#c2a3ff;
+  font-size:19px;
+}
+
+.feature h3{
+  font-size:13px;
+  margin-bottom:5px;
+}
+
+.feature p{
+  color:#898394;
+  font-size:11px;
+  line-height:1.5;
+}
+
+.bottom{
+  margin-top:30px;
+  text-align:center;
+}
+
+.bottom p{
+  color:#aaa2b4;
+  font-size:13px;
+  line-height:1.7;
+}
+
+.bottom strong{
+  color:#c4a5ff;
+}
+
+.home-btn{
+  display:block;
+  margin-top:20px;
+  padding:15px;
+  width:100%;
+  border-radius:15px;
+  text-decoration:none;
+  text-align:center;
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  background:linear-gradient(100deg,#8051d5,#a276ff);
+  box-shadow:0 8px 25px rgba(139,91,222,.22);
+  transition:.2s;
+}
+
+.home-btn:active{
+  transform:scale(.97);
+}
+
+.footer{
+  margin-top:auto;
+  padding-top:35px;
+  text-align:center;
+  color:#625d6c;
+  font-size:11px;
+}
+
+@keyframes rotate{
+  to{transform:rotate(360deg);}
+}
+
+@keyframes pulse{
+  50%{opacity:.35;transform:scale(.7);}
+}
+
+@keyframes float{
+  50%{transform:translateY(-8px);}
+}
+
+@keyframes loading{
+  from{width:58%;}
+  to{width:72%;}
+}
+
+@media(max-width:360px){
+  h1{font-size:32px;}
+  .hero{padding-top:45px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./logo.png" alt="ChatSecurely">
+      <span>ChatSecurely</span>
+    </div>
+
+    <a class="back" href="./home.html">← Back</a>
+  </header>
+
+  <main class="hero">
+
+    <div class="orbit">
+      <div class="ring"></div>
+      <div class="ring two"></div>
+
+      <span class="spark s1">✦</span>
+      <span class="spark s2">✧</span>
+      <span class="spark s3">✦</span>
+
+      <div class="story-icon">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="5"/>
+          <path d="M9 4V2.5M15 4V2.5M9 20v1.5M15 20v1.5"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      Under Construction
+    </div>
+
+    <h1>Something <span>Beautiful</span><br>Is Coming.</h1>
+
+    <p class="description">
+      We're working behind the scenes to bring you a fresh
+      Stories experience. A new way to share moments,
+      connect with friends and stay closer.
+    </p>
+
+  </main>
+
+  <section class="progress-card">
+    <div class="progress-top">
+      <span class="progress-title">Stories Experience</span>
+      <span class="progress-label">IN DEVELOPMENT</span>
+    </div>
+
+    <div class="progress-line">
+      <div></div>
+    </div>
+
+    <p class="progress-note">
+      We're carefully preparing something special for a future update.
+    </p>
+  </section>
+
+  <section class="features">
+    <div class="features-heading">A LITTLE SNEAK PEEK</div>
+
+    <div class="feature">
+      <div class="feature-icon">◉</div>
+      <div>
+        <h3>Share Your Moments</h3>
+        <p>Share little updates and moments with your friends.</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">♡</div>
+      <div>
+        <h3>React & Connect</h3>
+        <p>Let your friends know what you think about their stories.</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">◷</div>
+      <div>
+        <h3>See Who Viewed</h3>
+        <p>Know who visited and enjoyed your shared moments.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <p>
+      Great things take time.<br>
+      Thank you for being part of <strong>ChatSecurely</strong>.
+      Stories are planned for a future update!
+    </p>
+
+    <a class="home-btn" href="../home.html">
+      Back to Home →
+    </a>
+  </section>
+
+  <footer class="footer">
+    Made with care · ChatSecurely
+  </footer>
+
+</div>
+
+</body>
+</html>

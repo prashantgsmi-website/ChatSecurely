@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+
+<title>ChatSecurely</title>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<style>
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+
+html,body{
+ width:100%;
+ height:100%;
+ background:#080808;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+}
+
+#appShell{
+ display:none;
+ width:100%;
+ height:100%;
+}
+
+#startupScreen{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:#080808;
+ display:none;
+}
+
+/* APP PIN LOCK */
+
+#pinLock{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:1001;
+ background:#080808;
+ align-items:center;
+ justify-content:center;
+ padding:24px;
+}
+
+.pin-panel{
+ width:100%;
+ max-width:360px;
+ text-align:center;
+}
+
+.pin-logo{
+ width:90px;
+ height:90px;
+ margin:0 auto 25px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ border-radius:20px;
+}
+
+.pin-logo img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:20px;
+ display:block;
+}
+
+.pin-panel h2{
+ font-size:25px;
+ margin-bottom:10px;
+}
+
+.pin-description{
+ color:#999;
+ font-size:13px;
+ line-height:1.6;
+ margin-bottom:25px;
+}
+
+#unlockPin{
+ width:100%;
+ padding:16px;
+ background:#151515;
+ border:1px solid #454545;
+ border-radius:11px;
+ color:white;
+ font-size:22px;
+ letter-spacing:9px;
+ text-align:center;
+ outline:none;
+ margin-bottom:13px;
+}
+
+#unlockPin:focus{
+ border-color:#B58AFF;
+}
+
+#unlockButton{
+ width:100%;
+ padding:15px;
+ border:none;
+ border-radius:10px;
+ background:#a276ff;
+ color:white;
+ font-weight:bold;
+ font-size:15px;
+ cursor:pointer;
+}
+
+#unlockButton:disabled{
+ opacity:.5;
+}
+
+#pinMessage{
+ min-height:22px;
+ margin-top:14px;
+ color:#ff7777;
+ font-size:13px;
+ line-height:1.5;
+}
+
+/* HEADER */
+
+.header{
+ height:62px;
+ width:100%;
+ background:#101010;
+ border-bottom:1px solid #292929;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 17px;
+ position:fixed;
+ top:0;
+ left:0;
+ z-index:10;
+}
+
+.app-name{
+ font-size:21px;
+ font-weight:bold;
+ letter-spacing:.3px;
+}
+
+.header-actions{
+ display:flex;
+ align-items:center;
+ gap:17px;
+}
+
+.header-btn{
+ width:38px;
+ height:38px;
+ border:none;
+ background:transparent;
+ color:white;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ cursor:pointer;
+}
+
+.header-btn svg{
+ width:23px;
+ height:23px;
+}
+
+/* MAIN CONTENT */
+
+.main-content{
+ position:fixed;
+ top:62px;
+ bottom:72px;
+ left:0;
+ right:0;
+}
+
+#sectionFrame{
+ width:100%;
+ height:100%;
+ border:none;
+ background:#080808;
+ display:block;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ height:72px;
+ padding-bottom:env(safe-area-inset-bottom);
+ background:#101010;
+ border-top:1px solid #292929;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ z-index:20;
+}
+
+.nav-item{
+ flex:1;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ background:none;
+ border:none;
+ color:#888;
+ font-size:11px;
+ cursor:pointer;
+ -webkit-tap-highlight-color:transparent;
+}
+
+.nav-item svg{
+ width:23px;
+ height:23px;
+ stroke-width:1.9;
+}
+
+.nav-item.active{
+ color:#B58AFF;
+}
+
+.nav-item.active svg{
+ stroke-width:2.3;
+}
+
+/* PLUS MENU */
+
+.menu-overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:29;
+ background:transparent;
+}
+
+.menu-overlay.show{
+ display:block;
+}
+
+.plus-menu{
+ display:none;
+ position:fixed;
+ top:55px;
+ right:65px;
+ width:190px;
+ padding:8px;
+ background:#191919;
+ border:1px solid #383838;
+ border-radius:12px;
+ z-index:30;
+ box-shadow:0 8px 25px #0009;
+}
+
+.plus-menu.show{
+ display:block;
+}
+
+.menu-option{
+ width:100%;
+ padding:13px 11px;
+ display:flex;
+ align-items:center;
+ gap:11px;
+ background:transparent;
+ border:none;
+ color:white;
+ text-align:left;
+ font-size:13px;
+ border-radius:8px;
+ cursor:pointer;
+}
+
+.menu-option:active{
+ background:#302443;
+}
+
+.menu-option svg{
+ width:19px;
+ height:19px;
+ color:#B58AFF;
+}
+
+/* PRIVATE CHAT FULL SCREEN MODE */
+
+body.private-chat-mode .header{
+ display:none !important;
+}
+
+body.private-chat-mode .bottom-nav{
+ display:none !important;
+}
+
+body.private-chat-mode .main-content{
+ top:0 !important;
+ bottom:0 !important;
+ left:0 !important;
+ right:0 !important;
+}
+
+body.private-chat-mode #sectionFrame{
+ width:100%;
+ height:100%;
+}
+
+/* MOBILE SAFE AREA */
+
+@supports(height:100dvh){
+ html,body{
+  height:100dvh;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div id="startupScreen"></div>
+
+<!-- APP PIN LOCK -->
+
+<div id="pinLock">
+
+ <div class="pin-panel">
+
+  <div class="pin-logo">
+   <img src="logo.png" alt="">
+  </div>
+
+  <h2>ChatSecurely Locked</h2>
+
+  <p class="pin-description">
+   Enter your App PIN to continue to ChatSecurely.
+  </p>
+
+  <form id="unlockForm">
+
+   <input
+    id="unlockPin"
+    type="password"
+    inputmode="numeric"
+    maxlength="6"
+    pattern="[0-9]*"
+    autocomplete="off"
+    placeholder="••••"
+    aria-label="Enter App PIN"
+    required>
+
+   <button id="unlockButton" type="submit">
+    UNLOCK APP
+   </button>
+
+  </form>
+
+  <div id="pinMessage"></div>
+
+ </div>
+
+</div>
+
+<!-- MAIN APP -->
+
+<div id="appShell">
+
+ <header class="header">
+
+  <div class="app-name">
+   ChatSecurely
+  </div>
+
+  <div class="header-actions">
+
+   <button class="header-btn"
+    onclick="togglePlusMenu()"
+    aria-label="Open menu">
+    <i data-lucide="plus"></i>
+   </button>
+
+   <button class="header-btn"
+    onclick="openPage('setting.html')"
+    aria-label="Settings">
+    <i data-lucide="settings"></i>
+   </button>
+
+  </div>
+
+ </header>
+
+ <!-- PLUS MENU -->
+
+ <div class="menu-overlay"
+  id="menuOverlay"
+  onclick="closePlusMenu()">
+ </div>
+
+ <div class="plus-menu" id="plusMenu">
+
+  <button class="menu-option"
+   onclick="openPage('chat.html')">
+   <i data-lucide="users"></i>
+   Make Group
+  </button>
+
+  <button class="menu-option"
+   onclick="openPage('add-friends.html')">
+   <i data-lucide="user-round-plus"></i>
+   Add Friends
+  </button>
+
+  <button class="menu-option"
+   onclick="openPage('requests.html')">
+   <i data-lucide="inbox"></i>
+   Request Box
+  </button>
+
+ </div>
+
+ <!-- MAIN PAGE AREA -->
+
+ <main class="main-content">
+
+  <iframe
+   id="sectionFrame"
+   title="ChatSecurely content">
+  </iframe>
+
+ </main>
+
+ <!-- BOTTOM NAVIGATION -->
+
+ <nav class="bottom-nav">
+
+  <button class="nav-item active"
+   onclick="navigate(this,'chat.html')">
+
+   <i data-lucide="message-circle"></i>
+   <span>Chats</span>
+
+  </button>
+
+  <button class="nav-item"
+   onclick="navigate(this,'stories.html')">
+
+   <i data-lucide="images"></i>
+   <span>Stories</span>
+
+  </button>
+
+  <button class="nav-item"
+   onclick="navigate(this,'requests.html')">
+
+   <i data-lucide="inbox"></i>
+   <span>Requests</span>
+
+  </button>
+
+  <button class="nav-item"
+   onclick="navigate(this,'profile.html')">
+
+   <i data-lucide="circle-user-round"></i>
+   <span>Profile</span>
+
+  </button>
+
+ </nav>
+
+</div>
+
+<!-- APP NAVIGATION JAVASCRIPT -->
+
+<script>
+
+/* PAGE NAVIGATION */
+
+function navigate(element,page){
+
+ document.querySelectorAll(".nav-item")
+  .forEach(item=>{
+   item.classList.remove("active");
+  });
+
+ element.classList.add("active");
+
+ document.getElementById("sectionFrame").src=page;
+
+}
+
+/* OPEN ANY PAGE */
+
+function openPage(page){
+
+ document.getElementById("sectionFrame").src=page;
+
+ closePlusMenu();
+
+ document.querySelectorAll(".nav-item")
+ .forEach(item=>{
+  item.classList.remove("active");
+ });
+
+ const pageTabs={
+  "chat.html":0,
+  "stories.html":1,
+  "requests.html":2,
+  "profile.html":3
+ };
+
+ if(pageTabs[page]!==undefined){
+
+  document.querySelectorAll(".nav-item")
+  [pageTabs[page]].classList.add("active");
+
+ }
+
+}
+
+/* PLUS MENU */
+
+function togglePlusMenu(){
+
+ document.getElementById("plusMenu")
+  .classList.toggle("show");
+
+ document.getElementById("menuOverlay")
+  .classList.toggle("show");
+
+}
+
+function closePlusMenu(){
+
+ document.getElementById("plusMenu")
+  .classList.remove("show");
+
+ document.getElementById("menuOverlay")
+  .classList.remove("show");
+
+}
+
+/* PRIVATE CHAT DETECTION */
+
+const sectionFrame=document.getElementById("sectionFrame");
+
+function detectPrivateChat(){
+
+ try{
+
+  const currentPage=
+   sectionFrame.contentWindow.location.pathname;
+
+  const isPrivateChat=
+   currentPage.endsWith("/private-chat.html");
+
+  document.body.classList.toggle(
+   "private-chat-mode",
+   isPrivateChat
+  );
+
+ }catch(error){
+
+  console.error("Private chat detection error:",error);
+
+  document.body.classList.remove("private-chat-mode");
+
+ }
+
+}
+
+sectionFrame.addEventListener("load",detectPrivateChat);
+
+/* LOAD ICONS */
+
+if(window.lucide){
+ lucide.createIcons();
+}
+
+</script>
+
+<!-- FIREBASE AUTHENTICATION AND PIN VERIFICATION -->
+
+<script type="module">
+
+import {auth} from "./firebase-config.js";
+
+import {
+ onAuthStateChanged,
+ reload,
+ getIdToken
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+/* ELEMENTS */
+
+const appShell=document.getElementById("appShell");
+const pinLock=document.getElementById("pinLock");
+
+const unlockForm=document.getElementById("unlockForm");
+const unlockPin=document.getElementById("unlockPin");
+const unlockButton=document.getElementById("unlockButton");
+const pinMessage=document.getElementById("pinMessage");
+
+window.chatSecurelyUser=null;
+
+let currentUser=null;
+let verificationInProgress=false;
+let authHandled=false;
+
+/* STORAGE KEYS */
+
+function getHashKey(uid){
+ return "chatSecurelyPinHash_"+uid;
+}
+
+function getSaltKey(uid){
+ return "chatSecurelyPinSalt_"+uid;
+}
+
+/* CONVERT HEX SALT TO BYTES */
+
+function hexToBytes(hex){
+
+ if(!/^[0-9a-f]{32}$/i.test(hex)){
+  throw new Error("Invalid PIN salt.");
+ }
+
+ const bytes=new Uint8Array(hex.length/2);
+
+ for(let i=0;i<bytes.length;i++){
+  bytes[i]=parseInt(hex.substr(i*2,2),16);
+ }
+
+ return bytes;
+
+}
+
+/* CREATE HASH */
+
+async function createPinHash(pin,salt){
+
+ const encoder=new TextEncoder();
+
+ const key=await crypto.subtle.importKey(
+  "raw",
+  encoder.encode(pin),
+  "PBKDF2",
+  false,
+  ["deriveBits"]
+ );
+
+ const hash=await crypto.subtle.deriveBits(
+  {
+   name:"PBKDF2",
+   salt:salt,
+   iterations:150000,
+   hash:"SHA-256"
+  },
+  key,
+  256
+ );
+
+ return Array.from(new Uint8Array(hash))
+  .map(x=>x.toString(16).padStart(2,"0"))
+  .join("");
+
+}
+
+/* COMPARE HASHES */
+
+function hashesMatch(first,second){
+
+ if(
+  typeof first!=="string" ||
+  typeof second!=="string" ||
+  first.length!==second.length
+ ){
+  return false;
+ }
+
+ let difference=0;
+
+ for(let i=0;i<first.length;i++){
+  difference |= first.charCodeAt(i)^second.charCodeAt(i);
+ }
+
+ return difference===0;
+
+}
+
+/* SHOW MAIN APP */
+
+function unlockApp(){
+
+ pinLock.style.display="none";
+ appShell.style.display="block";
+
+ if(sectionFrame.getAttribute("src")===null){
+  sectionFrame.src="chat.html";
+ }
+
+}
+
+/* SHOW PIN SCREEN */
+
+function showPinLock(){
+
+ appShell.style.display="none";
+ pinLock.style.display="flex";
+
+ unlockPin.value="";
+ pinMessage.textContent="";
+
+ setTimeout(()=>{
+  unlockPin.focus();
+ },100);
+
+}
+
+/* AUTHENTICATION CHECK */
+
+onAuthStateChanged(auth,async user=>{
+
+ if(authHandled) return;
+
+ if(!user){
+
+  window.chatSecurelyUser=null;
+  window.location.replace("index.html");
+  return;
+
+ }
+
+ currentUser=user;
+ window.chatSecurelyUser=user;
+
+ try{
+
+  await reload(user);
+  await getIdToken(user,true);
+
+  if(!user.emailVerified){
+
+   window.location.replace("index.html");
+   return;
+
+  }
+
+ }catch(error){
+
+  console.error("Session verification failed:",error);
+
+  const invalidSessionErrors=[
+   "auth/user-not-found",
+   "auth/user-disabled",
+   "auth/invalid-user-token",
+   "auth/user-token-expired"
+  ];
+
+  if(invalidSessionErrors.includes(error.code)){
+
+   window.location.replace("index.html");
+   return;
+
+  }
+
+  appShell.style.display="none";
+  pinLock.style.display="flex";
+
+  unlockPin.disabled=true;
+  unlockButton.disabled=true;
+
+  pinMessage.textContent=
+   "Unable to verify your account. Check your internet connection and reopen the app.";
+
+  return;
+
+ }
+
+ authHandled=true;
+
+ const hash=localStorage.getItem(getHashKey(user.uid));
+ const salt=localStorage.getItem(getSaltKey(user.uid));
+
+ if(!hash && !salt){
+
+  unlockApp();
+  return;
+
+ }
+
+ if(!hash || !salt){
+
+  showPinLock();
+
+  unlockPin.disabled=true;
+  unlockButton.disabled=true;
+
+  pinMessage.textContent=
+   "PIN information is incomplete. This browser cannot verify your PIN.";
+
+  return;
+
+ }
+
+ if(!window.isSecureContext || !crypto.subtle){
+
+  showPinLock();
+
+  unlockPin.disabled=true;
+  unlockButton.disabled=true;
+
+  pinMessage.textContent=
+   "Secure PIN verification requires HTTPS.";
+
+  return;
+
+ }
+
+ unlockPin.disabled=false;
+ unlockButton.disabled=false;
+
+ showPinLock();
+
+});
+
+/* VERIFY PIN */
+
+unlockForm.addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ if(verificationInProgress || !currentUser){
+  return;
+ }
+
+ const pin=unlockPin.value;
+
+ if(!/^[0-9]{4,6}$/.test(pin)){
+
+  pinMessage.textContent="Enter your 4–6 digit PIN.";
+  unlockPin.value="";
+  return;
+
+ }
+
+ verificationInProgress=true;
+
+ unlockButton.disabled=true;
+ unlockButton.textContent="VERIFYING...";
+ pinMessage.textContent="";
+
+ try{
+
+  const uid=currentUser.uid;
+
+  const storedHash=localStorage.getItem(getHashKey(uid));
+  const storedSalt=localStorage.getItem(getSaltKey(uid));
+
+  if(!storedHash || !storedSalt){
+   throw new Error("PIN information is missing.");
+  }
+
+  const salt=hexToBytes(storedSalt);
+  const enteredHash=await createPinHash(pin,salt);
+
+  if(hashesMatch(enteredHash,storedHash)){
+
+   unlockPin.value="";
+   unlockApp();
+
+  }else{
+
+   pinMessage.textContent="Incorrect PIN. Please try again.";
+   unlockPin.value="";
+   unlockPin.focus();
+
+  }
+
+ }catch(error){
+
+  console.error("PIN verification error:",error);
+
+  pinMessage.textContent=
+   "Could not verify your PIN. Please try again.";
+
+ }finally{
+
+  verificationInProgress=false;
+
+  unlockButton.disabled=false;
+  unlockButton.textContent="UNLOCK APP";
+
+ }
+
+});
+
+</script>
+
+</body>
+</html>
