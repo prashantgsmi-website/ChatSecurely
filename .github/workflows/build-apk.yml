@@ -19,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,11 +30,48 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Generate ChatSecurely launcher icons
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          import os
+
+          logo = Image.open("logo.png").convert("RGBA")
+
+          sizes = {
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192
+          }
+
+          for density, size in sizes.items():
+              folder = f"android/app/src/main/res/mipmap-{density}"
+              os.makedirs(folder, exist_ok=True)
+
+              icon = ImageOps.fit(
+                  logo,
+                  (size, size),
+                  method=Image.Resampling.LANCZOS
+              )
+
+              icon.save(f"{folder}/ic_launcher.png")
+
+          print("Launcher icons generated successfully.")
+          PY
+
+      - name: Build ChatSecurely APK
         run: gradle -p android assembleDebug
 
-      - name: Upload APK
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ChatSecurely.apk
+
+      - name: Upload ChatSecurely APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChatSecurely-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ChatSecurely
+          path: ChatSecurely.apk
+
